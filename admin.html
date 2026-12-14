@@ -69,6 +69,7 @@ dialog::backdrop{background:#0008;backdrop-filter:blur(4px)}
 .r2{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.r2{grid-template-columns:1fr}}
 .logoRow{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center}
 .logoRow .lg{width:52px;height:52px}
+#editForm label.upl{display:inline-flex;justify-self:start;color:var(--text);font-weight:600;cursor:pointer}
 #logoHint{font-size:12px;color:var(--muted);font-weight:500}#logoHint .err,#formErr{color:var(--red)}
 #formErr{font-size:12.5px;font-weight:600}
 .ghForm{display:grid;gap:12px;padding:22px}.ghForm h3{margin:0;font-size:18px}
@@ -173,6 +174,7 @@ dialog::backdrop{background:#0008;backdrop-filter:blur(4px)}
   <span class="lg"><img id="logoPrev" alt="" hidden></span>
   <div style="display:grid;gap:6px">
    <label>Logo file<input type="text" name="logo" placeholder="logos/example-com-sa.svg"></label>
+   <label class="upl btn sm"><input type="file" name="logoFile" accept="image/png,image/svg+xml,image/jpeg,image/webp" hidden><svg><use href="#i-ul"/></svg>Upload from computer</label>
    <div id="logoHint"></div>
    <label class="chk"><input type="checkbox" name="dark"> White or light logo (show on a dark tile)</label>
   </div>
@@ -206,5 +208,5 @@ dialog::backdrop{background:#0008;backdrop-filter:blur(4px)}
 </form></dialog>
 <datalist id="catList"></datalist><datalist id="cityList"></datalist>
 <div class="toast" id="toast"></div>
-<script src="admin.js?v=5"></script>
+<script src="admin.js?v=6"></script>
 </body></html>

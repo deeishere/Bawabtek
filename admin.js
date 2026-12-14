@@ -13,6 +13,10 @@ const KEY_ORDER=['name','category','domain','city','site','gdp','gdpName','caree
 
 let src={lines:[],companies:[],logos:{},dark:[],from:'site'}; // what app.js holds at the source
 let companies=[],logos={},dark=[];                // working copy
+let pending={};                                    // uploaded logo files not yet published: path → {type,b64}
+let upload=null;                                   // logo picked in the open edit dialog
+const logoSrc=p=>pending[p]?`data:${pending[p].type};base64,${pending[p].b64}`:p;
+const hasLogo=p=>!!pending[p]||!logoFiles||logoFiles.has(p);
 let logoFiles=null;                                // files in logos/ (null = listing unavailable)
 let editing=-1,filter={q:'',cat:'',issue:''};
 
@@ -30,7 +34,7 @@ const b64dec=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,''
 const b64enc=s=>{const b=new TextEncoder().encode(s);let o='';for(let i=0;i<b.length;i+=0x8000)o+=String.fromCharCode(...b.subarray(i,i+0x8000));return btoa(o)};
 const ref=()=>'ref='+encodeURIComponent(gh.branch);
 async function ghFetchApp(){const j=await ghApi(`contents/app.js?${ref()}`);return {text:b64dec(j.content),sha:j.sha}}
-const ghErr=e=>e.status===401?'GitHub rejected the token (expired or mistyped).':e.status===403||e.status===404?'This token can\'t reach '+gh.repo+'. It needs Contents: Read and write on that repository.':e.status===409?'GitHub\'s copy changed while publishing. Reload and try again.':e.message;
+const ghErr=e=>e.status===401?'GitHub rejected the token (expired or mistyped).':e.status===403||e.status===404?'This token can\'t reach '+gh.repo+'. It needs Contents: Read and write on that repository.':e.status===409||e.status===422?'GitHub\'s copy changed while publishing. Reload and try again.':e.message;
 
 /* ---------- load ---------- */
 const grab=(line,prefix)=>{const s=(line||'').trim();if(!s.startsWith(prefix))throw new Error('Unexpected app.js layout near: '+s.slice(0,40));return JSON.parse(s.slice(prefix.length).replace(/;$/,''))};
@@ -52,7 +56,7 @@ async function load(){
   }
  }catch{logoFiles=null}
  const d=JSON.parse(LS.get(DRAFT)||'null');
- if(d&&d.base===fingerprint(src)){({companies,logos,dark}=d)}
+ if(d&&d.base===fingerprint(src)){({companies,logos,dark}=d);pending=d.pending||{}}
  else{if(d&&JSON.stringify([d.companies,d.logos,d.dark])!==JSON.stringify([src.companies,src.logos,src.dark]))toast('app.js changed since this draft was made, so the draft was dropped');reset()}
  renderSource(ghFail);
  refresh();
@@ -66,8 +70,14 @@ function renderSource(fail){
   src.from==='github'?`Data from GitHub: <span class="mono">${esc(gh.repo)}</span> · <span class="mono">${esc(gh.branch)}</span>`:
   'Data from this site\'s app.js. Connect GitHub to publish changes.';
 }
-function reset(){companies=structuredClone(src.companies);logos={...src.logos};dark=[...src.dark]}
-function save(){LS.set(DRAFT,JSON.stringify({base:fingerprint(src),companies,logos,dark}))}
+function reset(){companies=structuredClone(src.companies);logos={...src.logos};dark=[...src.dark];pending={}}
+// Drop uploads no company points at any more.
+const prunePending=()=>{const used=new Set(Object.values(logos));for(const p in pending)if(!used.has(p))delete pending[p]};
+function save(){
+ prunePending();
+ try{localStorage.setItem(DRAFT,JSON.stringify({base:fingerprint(src),companies,logos,dark,pending}))}
+ catch{toast('Draft too big to keep in this browser: publish soon, or it is lost on reload')}
+}
 
 /* ---------- checks ---------- */
 const ISSUES={
@@ -93,7 +103,7 @@ function check(){
   if(!!c.gdp!==!!c.gdpName)out.push('gdpPair');
   if(['site','careers','gdp','linkedin'].some(f=>c[f]&&!/^https:\/\//.test(c[f])))out.push('badUrl');
   const lp=logos[c.domain];
-  if(lp&&logoFiles&&!logoFiles.has(lp))out.push('logoMissingFile');
+  if(lp&&!hasLogo(lp))out.push('logoMissingFile');
   if(!lp)out.push('noLogo');
   if(!c.careers)out.push('noCareers');
   if(!c.linkedin)out.push('noLinkedin');
@@ -159,7 +169,7 @@ function renderTable(){
   const lp=logos[c.domain];
   const tags=issues[i].filter(k=>ISSUES[k].sev!=='info').map(k=>`<span class="tag ${ISSUES[k].sev}">${ISSUES[k].label}</span>`).join('');
   return `<tr${changed.has(c.name)?' class="chg"':''}>
-   <td><span class="lg${dark.includes(c.domain)?' dk':''}">${lp?`<img src="${esc(lp)}" alt="" onerror="this.replaceWith('?')">`:'<em>—</em>'}</span></td>
+   <td><span class="lg${dark.includes(c.domain)?' dk':''}">${lp?`<img src="${esc(logoSrc(lp))}" alt="" onerror="this.replaceWith('?')">`:'<em>—</em>'}</span></td>
    <td><b>${esc(c.name)}</b>${tags?`<div class="tags">${tags}</div>`:''}</td>
    <td>${esc(c.category)}</td><td>${esc(c.city)}</td><td class="mono">${esc(c.domain)}</td>
    <td>${linkCell(c.careers,'Careers')}</td><td>${linkCell(c.gdp,'GDP')}</td><td>${linkCell(c.linkedin,'LinkedIn')}</td>
@@ -177,14 +187,15 @@ function diff(){
  const removed=src.companies.filter(c=>!after.has(key(c))).map(key);
  const edited=companies.filter(c=>before.has(key(c))&&JSON.stringify(c)!==JSON.stringify(before.get(key(c)))).map(key);
  const logosChanged=JSON.stringify(logos)!==JSON.stringify(src.logos)||JSON.stringify(dark)!==JSON.stringify(src.dark);
- return {added,removed,edited,logosChanged,total:added.length+removed.length+edited.length+(logosChanged?1:0)};
+ const uploads=Object.keys(pending);
+ return {added,removed,edited,logosChanged,uploads,total:added.length+removed.length+edited.length+(logosChanged?1:0)+uploads.length};
 }
 const changedSet=()=>{const d=diff();return new Set([...d.added,...d.edited])};
 function renderChanges(){
  const d=diff(),bar=$('#changes');
  bar.hidden=!d.total;
  if(!d.total)return;
- const parts=[d.added.length&&`${d.added.length} added`,d.edited.length&&`${d.edited.length} edited`,d.removed.length&&`${d.removed.length} removed`,d.logosChanged&&'logo map changed'].filter(Boolean);
+ const parts=[d.added.length&&`${d.added.length} added`,d.edited.length&&`${d.edited.length} edited`,d.removed.length&&`${d.removed.length} removed`,d.uploads.length&&`${d.uploads.length} logo${d.uploads.length>1?'s':''} uploaded`,d.logosChanged&&!d.uploads.length&&'logo map changed'].filter(Boolean);
  $('#chgText').innerHTML=`<b>Unsaved draft:</b> ${parts.join(', ')}. <span class="muted">Click <b>Publish to site</b> to make it live.</span>`;
  $('#chgList').innerHTML=[...d.added.map(n=>`<li class="a">+ ${esc(n)}</li>`),...d.edited.map(n=>`<li class="e">~ ${esc(n)}</li>`),...d.removed.map(n=>`<li class="r">− ${esc(n)}</li>`)].join('');
 }
@@ -197,6 +208,7 @@ function openEdit(i){
  FIELDS.forEach(f=>form().elements[f].value=c[f]||'');
  form().elements.logo.value=(c.domain&&logos[c.domain])||'';
  form().elements.dark.checked=!!(c.domain&&dark.includes(c.domain));
+ upload=null;form().elements.logoFile.value='';
  $('#delBtn').hidden=i<0;$('#formErr').textContent='';
  updateLogoHint();
  $('#dlg').showModal();form().elements.name.focus();
@@ -206,8 +218,44 @@ function updateLogoHint(){
  const found=logoFiles&&guess?['.svg','.png'].map(x=>guess+x).find(p=>logoFiles.has(p)):null;
  const cur=form().elements.logo.value.trim();
  $('#logoHint').innerHTML=!d?'':found&&cur!==found?`Found <span class="mono">${esc(found)}</span> <button type="button" class="linkish" id="useLogo" data-p="${esc(found)}">Use it</button>`:
-  cur?(logoFiles&&!logoFiles.has(cur)?'<span class="err">That file isn\'t in logos/.</span>':''):`Expected name: <span class="mono">${esc(guess)}.svg</span> or <span class="mono">.png</span>. Leave empty to use the favicon.`;
- const img=$('#logoPrev');img.hidden=!cur;if(cur)img.src=cur;img.parentElement.classList.toggle('dk',form().elements.dark.checked);
+  upload&&cur===upload.path?`New upload, saved as <span class="mono">${esc(upload.path)}</span> (${Math.ceil(upload.b64.length*3/4/1024)} KB) <button type="button" class="linkish" id="dropUpload">Remove</button>`:
+  cur?(pending[cur]?'Uploaded in this draft, not published yet.':!hasLogo(cur)?'<span class="err">That file isn\'t in logos/.</span> Upload one from your computer.':''):`Expected name: <span class="mono">${esc(guess)}.svg</span> or <span class="mono">.png</span>. Leave empty to use the favicon.`;
+ const img=$('#logoPrev');img.hidden=!cur;if(cur)img.src=upload&&cur===upload.path?`data:${upload.type};base64,${upload.b64}`:logoSrc(cur);img.parentElement.classList.toggle('dk',form().elements.dark.checked);
+}
+const LOGO_TYPES={'image/png':'png','image/svg+xml':'svg','image/jpeg':'png','image/webp':'png'};
+const fileB64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(f)});
+// Raster logos are shrunk to at most 400px and saved as PNG, so the repo stays small.
+async function shrink(file){
+ const url=URL.createObjectURL(file);
+ try{
+  const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('not an image'));i.src=url});
+  const k=Math.min(1,400/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');
+  c.width=Math.max(1,Math.round(img.naturalWidth*k));c.height=Math.max(1,Math.round(img.naturalHeight*k));
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  return c.toDataURL('image/png').split(',')[1];
+ }finally{URL.revokeObjectURL(url)}
+}
+async function pickLogo(file){
+ const el=form().elements,m=$('#logoHint');
+ if(!file)return;
+ const domain=el.domain.value.trim().toLowerCase().replace(/^https?:\/\//,'').replace(/^www\./,'').replace(/\/.*$/,'');
+ if(!domain){m.innerHTML='<span class="err">Fill in the domain first: the logo file is named after it.</span>';el.logoFile.value='';return}
+ const ext=LOGO_TYPES[file.type];
+ if(!ext){m.innerHTML='<span class="err">Use a PNG, SVG, JPG or WebP image.</span>';el.logoFile.value='';return}
+ try{
+  let b64;
+  if(ext==='svg'){
+   if(file.size>200*1024)throw new Error('That SVG is over 200 KB. Try a simpler file or a PNG.');
+   const txt=await file.text();
+   if(!/<svg[\s>]/i.test(txt))throw new Error('That file isn\'t a valid SVG.');
+   b64=await fileB64(file);
+  }else{
+   if(file.size>8*1024*1024)throw new Error('That image is over 8 MB.');
+   b64=await shrink(file);
+  }
+  upload={path:`logos/${domain.replace(/\./g,'-')}.${ext}`,type:ext==='svg'?'image/svg+xml':'image/png',b64};
+  el.logo.value=upload.path;updateLogoHint();
+ }catch(err){m.innerHTML=`<span class="err">${esc(err.message)}</span>`;el.logoFile.value=''}
 }
 function readForm(){
  const el=form().elements,o={};
@@ -236,6 +284,7 @@ function submitEdit(ev){
  const entry=ordered(o,prev);
  if(prev&&prev.domain!==entry.domain){delete logos[prev.domain];dark=dark.filter(d=>d!==prev.domain)}
  const lp=el.logo.value.trim();
+ if(upload&&lp===upload.path)pending[lp]={type:upload.type,b64:upload.b64};
  if(lp)logos[entry.domain]=lp;else delete logos[entry.domain];
  dark=dark.filter(d=>d!==entry.domain);if(el.dark.checked)dark.push(entry.domain);
  if(prev)companies[editing]=entry;
@@ -247,7 +296,7 @@ function submitEdit(ev){
 }
 function deleteCurrent(){
  const c=companies[editing];
- if(!confirm(`Remove ${c.name} from the draft? Nothing changes on disk until you download app.js.`))return;
+ if(!confirm(`Remove ${c.name} from the draft? Nothing changes on the site until you publish.`))return;
  companies.splice(editing,1);
  if(!companies.some(x=>x.domain===c.domain)){delete logos[c.domain];dark=dark.filter(d=>d!==c.domain)}
  $('#dlg').close();refresh();toast('Removed from draft');
@@ -264,9 +313,9 @@ function buildAppJs(){
  return lines.join('\n');
 }
 function commitMessage(d){
- const parts=[d.added.length&&'add '+d.added.join(', '),d.edited.length&&'edit '+d.edited.join(', '),d.removed.length&&'remove '+d.removed.join(', '),d.logosChanged&&!d.added.length&&!d.edited.length&&!d.removed.length&&'update logo map'].filter(Boolean);
+ const parts=[d.added.length&&'add '+d.added.join(', '),d.edited.length&&'edit '+d.edited.join(', '),!d.added.length&&!d.edited.length&&d.uploads.length&&'upload '+d.uploads.map(p=>p.replace('logos/','')).join(', '),d.removed.length&&'remove '+d.removed.join(', '),d.logosChanged&&!d.added.length&&!d.edited.length&&!d.removed.length&&'update logo map'].filter(Boolean);
  let title='Admin: '+parts.join('; ');if(title.length>72)title=`Admin: ${d.added.length} added, ${d.edited.length} edited, ${d.removed.length} removed`;
- const body=[...d.added.map(n=>'+ '+n),...d.edited.map(n=>'~ '+n),...d.removed.map(n=>'- '+n)].join('\n');
+ const body=[...d.added.map(n=>'+ '+n),...d.edited.map(n=>'~ '+n),...d.removed.map(n=>'- '+n),...d.uploads.map(p=>'logo '+p)].join('\n');
  return title+(body?'\n\n'+body:'')+'\n\nPublished from admin.html';
 }
 async function publish(){
@@ -274,16 +323,30 @@ async function publish(){
  const d=diff();if(!d.total)return;
  const btn=$('#pubBtn');btn.disabled=true;btn.textContent='Publishing…';
  try{
-  const remote=await ghFetchApp(),rp=parse(remote.text);
+  // Everything goes out as ONE commit (app.js + any uploaded logos), via the Git data API.
+  const head=(await ghApi(`git/ref/heads/${encodeURIComponent(gh.branch)}`)).object.sha;
+  const base=(await ghApi(`git/commits/${head}`)).tree.sha;
+  const remote=b64dec((await ghApi(`contents/app.js?ref=${head}`)).content),rp=parse(remote);
   if(fingerprint(rp)!==fingerprint(src)&&!confirm('The company list on GitHub changed after this page loaded (another tab, or a direct edit to app.js). Publishing now replaces those changes with your draft.\n\nPublish anyway?'))return;
   const lines=[...rp.lines];
   lines[0]='const companies = '+ser(companies)+';';lines[2]='const LOGOS='+ser(logos)+';';lines[3]='const DARK_LOGOS='+ser(dark)+';';
   const text=lines.join('\n');
-  const res=await ghApi('contents/app.js',{method:'PUT',body:JSON.stringify({message:commitMessage(d),content:b64enc(text),sha:remote.sha,branch:gh.branch})});
-  src={...parse(text),from:'github'};reset();refresh();renderSource();
+  const files=[['app.js',b64enc(text)],...Object.entries(pending).map(([p,f])=>[p,f.b64])];
+  const tree=[];
+  for(const[path,content]of files){
+   btn.textContent=`Uploading ${tree.length+1}/${files.length}…`;
+   const blob=await ghApi('git/blobs',{method:'POST',body:JSON.stringify({content,encoding:'base64'})});
+   tree.push({path,mode:'100644',type:'blob',sha:blob.sha});
+  }
+  btn.textContent='Publishing…';
+  const t=await ghApi('git/trees',{method:'POST',body:JSON.stringify({base_tree:base,tree})});
+  const c=await ghApi('git/commits',{method:'POST',body:JSON.stringify({message:commitMessage(d),tree:t.sha,parents:[head]})});
+  await ghApi(`git/refs/heads/${encodeURIComponent(gh.branch)}`,{method:'PATCH',body:JSON.stringify({sha:c.sha,force:false})});
+  const uploaded=Object.keys(pending);
+  src={...parse(text),from:'github'};if(logoFiles)uploaded.forEach(p=>logoFiles.add(p));reset();refresh();renderSource();
   const local=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
   $('#published').hidden=false;
-  $('#published').innerHTML=`<b>Published.</b> The live site updates in about a minute. <a href="${esc(res.commit.html_url)}" target="_blank" rel="noopener">See the commit</a>${local?' · Your local folder is now behind: run <span class="mono">git pull</span> there.':''} <button class="linkish" id="pubClose">Dismiss</button>`;
+  $('#published').innerHTML=`<b>Published.</b> The live site updates in about a minute. <a href="${esc(c.html_url)}" target="_blank" rel="noopener">See the commit</a>${local?' · Your local folder is now behind: run <span class="mono">git pull</span> there.':''} <button class="linkish" id="pubClose">Dismiss</button>`;
   toast('Published to GitHub');
  }catch(e){alert('Not published. '+ghErr(e))}
  finally{btn.disabled=false;btn.innerHTML='Publish to site'}
@@ -311,7 +374,7 @@ function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');cl
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{
- const t=e.target.closest('[data-edit],[data-issue],.bar,#clearF,#useLogo,#pubClose');
+ const t=e.target.closest('[data-edit],[data-issue],.bar,#clearF,#useLogo,#pubClose,#dropUpload');
  if(!t)return;
  if(t.dataset.edit!==undefined)openEdit(+t.dataset.edit);
  else if(t.dataset.issue){filter.issue=filter.issue===t.dataset.issue?'':t.dataset.issue;renderIssues();renderFilters();renderTable();$('#list').scrollIntoView({behavior:'smooth'})}
@@ -319,6 +382,7 @@ document.addEventListener('click',e=>{
  else if(t.id==='clearF'){filter={q:filter.q,cat:'',city:'',issue:''};renderIssues();renderFilters();renderTable()}
  else if(t.id==='useLogo'){form().elements.logo.value=t.dataset.p;updateLogoHint()}
  else if(t.id==='pubClose')$('#published').hidden=true;
+ else if(t.id==='dropUpload'){upload=null;form().elements.logoFile.value='';form().elements.logo.value='';updateLogoHint()}
 });
 $('#q').addEventListener('input',e=>{filter.q=e.target.value;renderTable()});
 $('#fCat').addEventListener('change',e=>{filter.cat=e.target.value;renderTable()});
@@ -334,7 +398,13 @@ $('#ghBtn').onclick=openGh;
 $('#ghForm').addEventListener('submit',saveGh);
 $('#ghCancel').onclick=()=>$('#ghDlg').close();
 $('#ghOff').onclick=()=>{if(!confirm('Forget the GitHub token on this device?'))return;gh={...gh,token:''};LS.set(GH_KEY,JSON.stringify(gh));$('#ghDlg').close();toast('GitHub disconnected');load()};
-$('#dlBtn').onclick=()=>{download('app.js',buildAppJs(),'text/javascript');toast('app.js downloaded — replace the one in the project folder')};
+$('#dlBtn').onclick=()=>{
+ download('app.js',buildAppJs(),'text/javascript');
+ const ups=Object.entries(pending);
+ ups.forEach(([p,f],i)=>setTimeout(()=>download(p.split('/').pop(),Uint8Array.from(atob(f.b64),c=>c.charCodeAt(0)),f.type),300*(i+1)));
+ toast(ups.length?`app.js and ${ups.length} logo file(s) downloaded: put the logos in logos/`:'app.js downloaded — replace the one in the project folder');
+};
+form().elements.logoFile.addEventListener('change',e=>pickLogo(e.target.files[0]));
 $('#discardBtn').onclick=()=>{if(confirm('Throw away every change in this draft?')){reset();refresh();toast('Draft discarded')}};
 $('#reloadBtn').onclick=()=>load().then(()=>toast(src.from==='github'?'Reloaded from GitHub':'Reloaded from app.js'));
 document.addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&!document.querySelector('dialog[open]')){e.preventDefault();$('#q').focus()}});
