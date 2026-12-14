@@ -169,13 +169,6 @@ setTheme(LS.get('company-theme')||'dark');
 /* ---------- export / backup ---------- */
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
 function download(name,text,type){const blob=new Blob([text],{type}),el=document.createElement('a');el.href=URL.createObjectURL(blob);el.download=name;el.click();setTimeout(()=>URL.revokeObjectURL(el.href),1000)}
-$('#exportBtn').onclick=()=>{
- const label=Object.fromEntries(STATUSES);
- const cols=['Company','Category','City','Website','Careers page','GDP page','LinkedIn company','Starred','Status','My comments','Last edited'];
- const rows=companies.map(c=>{const n=getN(c.name);return[c.name,c.category,c.city||'',L.website(c),L.careers(c),c.gdp||'',L.liCo(c),n.star?'Yes':'',n.status?label[n.status]:'',n.comment||'',n.updated?new Date(n.updated).toISOString().slice(0,10):'']});
- const csv='﻿'+[cols,...rows].map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
- download('saudi-company-career-tracker.csv',csv,'text/csv;charset=utf-8');toast('CSV exported with your comments');
-};
 $('#backupBtn').onclick=()=>{const data={app:'bawabtek',version:2,saved:new Date().toISOString(),name:LS.get(NAME_KEY)||'',theme:document.documentElement.dataset.theme,notes};download(`bawabtek-backup-${new Date().toISOString().slice(0,10)}.json`,JSON.stringify(data,null,2),'application/json');const c=Object.values(notes),pl=(k,w,ws)=>{const x=c.filter(n=>n[k]).length;return x+' '+(x===1?w:ws)};toast(`Backup downloaded: ${pl('star','star','stars')}, ${pl('status','status','statuses')}, ${pl('comment','comment','comments')}`)};
 $('#restoreBtn').onclick=$('#welcomeRestore').onclick=()=>$('#restoreFile').click();
 $('#restoreFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!data||typeof data!=='object'||Array.isArray(data))throw 0;
