@@ -1,6 +1,7 @@
-/* Bawabtek admin — local-only company manager.
-   Reads lines 1, 3 and 4 of app.js (companies, LOGOS, DARK_LOGOS), keeps edits as a draft
-   in this browser, and downloads an updated app.js you drop back into the folder. */
+/* Bawabtek admin — company manager.
+   Reads lines 1, 3 and 4 of app.js (companies, LOGOS, DARK_LOGOS) and keeps edits as a draft in
+   this browser. Publish writes the new app.js to GitHub (GitHub Pages then redeploys);
+   Download is the manual fallback. */
 // Password: set with `python3 set_admin_password.py` (stores only a salted PBKDF2 hash, never the password).
 const ADMIN_PASS={"salt": "baca58dd8c613bbfc0dddb52072c7fde", "hash": "a1183126535847cf02ecd451ae81a4df24e345ee69808b0e5722039b2e2d319a", "iter": 200000};
 const $=s=>document.querySelector(s);
@@ -10,28 +11,61 @@ const DRAFT='bawabtek-admin-draft-v1';
 const FIELDS=['name','category','domain','city','site','careers','gdp','gdpName','linkedin'];
 const KEY_ORDER=['name','category','domain','city','site','gdp','gdpName','careers','linkedin'];
 
-let src={lines:[],companies:[],logos:{},dark:[]}; // what app.js holds on disk
+let src={lines:[],companies:[],logos:{},dark:[],from:'site'}; // what app.js holds at the source
 let companies=[],logos={},dark=[];                // working copy
 let logoFiles=null;                                // files in logos/ (null = listing unavailable)
 let editing=-1,filter={q:'',cat:'',issue:''};
 
+/* ---------- GitHub ---------- */
+const GH_KEY='bawabtek-admin-github';
+let gh={repo:'deeishere/Bawabtek',branch:'main',token:'',...JSON.parse(LS.get(GH_KEY)||'{}')};
+const ghOn=()=>!!gh.token;
+async function ghApi(path,opt={}){
+ const r=await fetch(`https://api.github.com/repos/${gh.repo}${path?'/'+path:''}`,{...opt,cache:'no-store',headers:{Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',Authorization:'Bearer '+gh.token,...(opt.body?{'Content-Type':'application/json'}:{})}});
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok){const e=new Error(j.message||('GitHub error '+r.status));e.status=r.status;throw e}
+ return j;
+}
+const b64dec=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+const b64enc=s=>{const b=new TextEncoder().encode(s);let o='';for(let i=0;i<b.length;i+=0x8000)o+=String.fromCharCode(...b.subarray(i,i+0x8000));return btoa(o)};
+const ref=()=>'ref='+encodeURIComponent(gh.branch);
+async function ghFetchApp(){const j=await ghApi(`contents/app.js?${ref()}`);return {text:b64dec(j.content),sha:j.sha}}
+const ghErr=e=>e.status===401?'GitHub rejected the token (expired or mistyped).':e.status===403||e.status===404?'This token can\'t reach '+gh.repo+'. It needs Contents: Read and write on that repository.':e.status===409?'GitHub\'s copy changed while publishing. Reload and try again.':e.message;
+
 /* ---------- load ---------- */
-const grab=(line,prefix)=>{const s=line.trim();if(!s.startsWith(prefix))throw new Error('Unexpected app.js layout near: '+s.slice(0,40));return JSON.parse(s.slice(prefix.length).replace(/;$/,''))};
+const grab=(line,prefix)=>{const s=(line||'').trim();if(!s.startsWith(prefix))throw new Error('Unexpected app.js layout near: '+s.slice(0,40));return JSON.parse(s.slice(prefix.length).replace(/;$/,''))};
+const parse=txt=>{const lines=txt.split('\n');return {lines,companies:grab(lines[0],'const companies = '),logos:grab(lines[2],'const LOGOS='),dark:grab(lines[3],'const DARK_LOGOS=')}};
 async function load(){
- const txt=await (await fetch('app.js?admin='+Date.now())).text();
- const lines=txt.split('\n');
- src={lines,companies:grab(lines[0],'const companies = '),logos:grab(lines[2],'const LOGOS='),dark:grab(lines[3],'const DARK_LOGOS=')};
+ let txt=null,from='site',ghFail='';
+ if(ghOn()){try{txt=(await ghFetchApp()).text;from='github'}catch(e){ghFail=ghErr(e)}}
+ if(txt==null)txt=await (await fetch('app.js?admin='+Date.now(),{cache:'no-store'})).text();
+ src={...parse(txt),from};
+ logoFiles=null;
  try{
-  const html=await (await fetch('logos/')).text();
-  const found=[...html.matchAll(/href="([^"?/]+\.(?:png|svg|jpe?g|webp))"/gi)].map(m=>'logos/'+decodeURIComponent(m[1]));
-  logoFiles=found.length?new Set(found):null;
+  if(from==='github'){
+   const list=await ghApi(`contents/logos?${ref()}`);
+   logoFiles=new Set(list.filter(f=>f.type==='file').map(f=>'logos/'+f.name));
+  }else{
+   const html=await (await fetch('logos/')).text();
+   const found=[...html.matchAll(/href="([^"?/]+\.(?:png|svg|jpe?g|webp))"/gi)].map(m=>'logos/'+decodeURIComponent(m[1]));
+   logoFiles=found.length?new Set(found):null;
+  }
  }catch{logoFiles=null}
  const d=JSON.parse(LS.get(DRAFT)||'null');
  if(d&&d.base===fingerprint(src)){({companies,logos,dark}=d)}
- else{if(d)toast('app.js changed on disk, so the old draft was dropped');reset()}
+ else{if(d&&JSON.stringify([d.companies,d.logos,d.dark])!==JSON.stringify([src.companies,src.logos,src.dark]))toast('app.js changed since this draft was made, so the draft was dropped');reset()}
+ renderSource(ghFail);
  refresh();
 }
-const fingerprint=s=>s.lines[0].length+':'+s.lines[2].length+':'+s.lines[3].length+':'+s.companies.length;
+// Fingerprint of the three data lines, so a draft only applies to the version it was made from.
+const fingerprint=s=>{let h=0;for(const ch of s.lines[0]+'\n'+s.lines[2]+'\n'+s.lines[3])h=(h*31+ch.charCodeAt(0))|0;return h+':'+s.companies.length};
+function renderSource(fail){
+ const b=$('#ghBtn');b.classList.toggle('on',ghOn()&&!fail);
+ b.innerHTML=ghOn()?(fail?'⚠︎ GitHub':'● GitHub'):'Connect GitHub';
+ $('#srcInfo').innerHTML=fail?`<span class="err">${esc(fail)}</span> Showing this site's copy instead.`:
+  src.from==='github'?`Data from GitHub: <span class="mono">${esc(gh.repo)}</span> · <span class="mono">${esc(gh.branch)}</span>`:
+  'Data from this site\'s app.js. Connect GitHub to publish changes.';
+}
 function reset(){companies=structuredClone(src.companies);logos={...src.logos};dark=[...src.dark]}
 function save(){LS.set(DRAFT,JSON.stringify({base:fingerprint(src),companies,logos,dark}))}
 
@@ -151,7 +185,7 @@ function renderChanges(){
  bar.hidden=!d.total;
  if(!d.total)return;
  const parts=[d.added.length&&`${d.added.length} added`,d.edited.length&&`${d.edited.length} edited`,d.removed.length&&`${d.removed.length} removed`,d.logosChanged&&'logo map changed'].filter(Boolean);
- $('#chgText').innerHTML=`<b>Unsaved draft:</b> ${parts.join(', ')}. <span class="muted">Download app.js and replace the file in the project folder to publish.</span>`;
+ $('#chgText').innerHTML=`<b>Unsaved draft:</b> ${parts.join(', ')}. <span class="muted">Click <b>Publish to site</b> to make it live.</span>`;
  $('#chgList').innerHTML=[...d.added.map(n=>`<li class="a">+ ${esc(n)}</li>`),...d.edited.map(n=>`<li class="e">~ ${esc(n)}</li>`),...d.removed.map(n=>`<li class="r">− ${esc(n)}</li>`)].join('');
 }
 
@@ -229,18 +263,62 @@ function buildAppJs(){
  lines[3]='const DARK_LOGOS='+ser(dark)+';';
  return lines.join('\n');
 }
+function commitMessage(d){
+ const parts=[d.added.length&&'add '+d.added.join(', '),d.edited.length&&'edit '+d.edited.join(', '),d.removed.length&&'remove '+d.removed.join(', '),d.logosChanged&&!d.added.length&&!d.edited.length&&!d.removed.length&&'update logo map'].filter(Boolean);
+ let title='Admin: '+parts.join('; ');if(title.length>72)title=`Admin: ${d.added.length} added, ${d.edited.length} edited, ${d.removed.length} removed`;
+ const body=[...d.added.map(n=>'+ '+n),...d.edited.map(n=>'~ '+n),...d.removed.map(n=>'- '+n)].join('\n');
+ return title+(body?'\n\n'+body:'')+'\n\nPublished from admin.html';
+}
+async function publish(){
+ if(!ghOn())return openGh();
+ const d=diff();if(!d.total)return;
+ const btn=$('#pubBtn');btn.disabled=true;btn.textContent='Publishing…';
+ try{
+  const remote=await ghFetchApp(),rp=parse(remote.text);
+  if(fingerprint(rp)!==fingerprint(src)&&!confirm('The company list on GitHub changed after this page loaded (another tab, or a direct edit to app.js). Publishing now replaces those changes with your draft.\n\nPublish anyway?'))return;
+  const lines=[...rp.lines];
+  lines[0]='const companies = '+ser(companies)+';';lines[2]='const LOGOS='+ser(logos)+';';lines[3]='const DARK_LOGOS='+ser(dark)+';';
+  const text=lines.join('\n');
+  const res=await ghApi('contents/app.js',{method:'PUT',body:JSON.stringify({message:commitMessage(d),content:b64enc(text),sha:remote.sha,branch:gh.branch})});
+  src={...parse(text),from:'github'};reset();refresh();renderSource();
+  const local=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  $('#published').hidden=false;
+  $('#published').innerHTML=`<b>Published.</b> The live site updates in about a minute. <a href="${esc(res.commit.html_url)}" target="_blank" rel="noopener">See the commit</a>${local?' · Your local folder is now behind: run <span class="mono">git pull</span> there.':''} <button class="linkish" id="pubClose">Dismiss</button>`;
+  toast('Published to GitHub');
+ }catch(e){alert('Not published. '+ghErr(e))}
+ finally{btn.disabled=false;btn.innerHTML='Publish to site'}
+}
+
+/* ---------- GitHub settings dialog ---------- */
+function openGh(){
+ const f=$('#ghForm');f.elements.token.value=gh.token;f.elements.repo.value=gh.repo;f.elements.branch.value=gh.branch;
+ $('#ghMsg').textContent='';$('#ghOff').hidden=!ghOn();$('#ghDlg').showModal();(gh.token?f.elements.repo:f.elements.token).focus();
+}
+async function saveGh(e){
+ e.preventDefault();
+ const f=$('#ghForm'),m=$('#ghMsg'),next={token:f.elements.token.value.trim(),repo:f.elements.repo.value.trim().replace(/^https:\/\/github\.com\//,'').replace(/\.git$/,''),branch:f.elements.branch.value.trim()||'main'};
+ if(!/^[\w.-]+\/[\w.-]+$/.test(next.repo)){m.className='err';m.textContent='Repository should look like owner/name.';return}
+ const old=gh;gh=next;m.className='';m.textContent='Checking…';
+ try{
+  const r=await ghApi('');
+  if(!r.permissions?.push)throw Object.assign(new Error(''),{status:403});
+  await ghFetchApp();
+ }catch(err){gh=old;m.className='err';m.textContent=ghErr(err);return}
+ LS.set(GH_KEY,JSON.stringify(gh));$('#ghDlg').close();toast('Connected to GitHub');load();
+}
 function download(name,text,type){const blob=new Blob([text],{type}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),2200)}
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{
- const t=e.target.closest('[data-edit],[data-issue],.bar,#clearF,#useLogo');
+ const t=e.target.closest('[data-edit],[data-issue],.bar,#clearF,#useLogo,#pubClose');
  if(!t)return;
  if(t.dataset.edit!==undefined)openEdit(+t.dataset.edit);
  else if(t.dataset.issue){filter.issue=filter.issue===t.dataset.issue?'':t.dataset.issue;renderIssues();renderFilters();renderTable();$('#list').scrollIntoView({behavior:'smooth'})}
  else if(t.classList.contains('bar')){if(t.dataset.f==='category'){filter.cat=t.dataset.v;filter.city=''}else{filter.city=t.dataset.v;filter.cat=''}renderFilters();renderTable();$('#list').scrollIntoView({behavior:'smooth'})}
  else if(t.id==='clearF'){filter={q:filter.q,cat:'',city:'',issue:''};renderIssues();renderFilters();renderTable()}
  else if(t.id==='useLogo'){form().elements.logo.value=t.dataset.p;updateLogoHint()}
+ else if(t.id==='pubClose')$('#published').hidden=true;
 });
 $('#q').addEventListener('input',e=>{filter.q=e.target.value;renderTable()});
 $('#fCat').addEventListener('change',e=>{filter.cat=e.target.value;renderTable()});
@@ -251,11 +329,15 @@ $('#cancelBtn').onclick=()=>$('#dlg').close();
 $('#delBtn').onclick=deleteCurrent;
 ['domain','logo'].forEach(f=>form().elements[f].addEventListener('input',updateLogoHint));
 form().elements.dark.addEventListener('change',updateLogoHint);
+$('#pubBtn').onclick=publish;
+$('#ghBtn').onclick=openGh;
+$('#ghForm').addEventListener('submit',saveGh);
+$('#ghCancel').onclick=()=>$('#ghDlg').close();
+$('#ghOff').onclick=()=>{if(!confirm('Forget the GitHub token on this device?'))return;gh={...gh,token:''};LS.set(GH_KEY,JSON.stringify(gh));$('#ghDlg').close();toast('GitHub disconnected');load()};
 $('#dlBtn').onclick=()=>{download('app.js',buildAppJs(),'text/javascript');toast('app.js downloaded — replace the one in the project folder')};
-$('#copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText('const companies = '+ser(companies)+';');toast('Line 1 copied')}catch{toast('Copy failed')}};
 $('#discardBtn').onclick=()=>{if(confirm('Throw away every change in this draft?')){reset();refresh();toast('Draft discarded')}};
-$('#reloadBtn').onclick=()=>load().then(()=>toast('Reloaded from app.js'));
-document.addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&!$('#dlg').open){e.preventDefault();$('#q').focus()}});
+$('#reloadBtn').onclick=()=>load().then(()=>toast(src.from==='github'?'Reloaded from GitHub':'Reloaded from app.js'));
+document.addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&!document.querySelector('dialog[open]')){e.preventDefault();$('#q').focus()}});
 
 const tb=$('#themeBtn');
 function setTheme(t){document.documentElement.dataset.theme=t;tb.innerHTML=t==='dark'?'<svg><use href="#i-sun"/></svg>Light':'<svg><use href="#i-moon"/></svg>Dark';LS.set('company-theme',t)}

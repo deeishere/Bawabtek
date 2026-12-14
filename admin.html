@@ -71,6 +71,14 @@ dialog::backdrop{background:#0008;backdrop-filter:blur(4px)}
 .logoRow .lg{width:52px;height:52px}
 #logoHint{font-size:12px;color:var(--muted);font-weight:500}#logoHint .err,#formErr{color:var(--red)}
 #formErr{font-size:12.5px;font-weight:600}
+.ghForm{display:grid;gap:12px;padding:22px}.ghForm h3{margin:0;font-size:18px}
+.ghForm label{display:grid;gap:5px;font-size:12px;font-weight:700;color:var(--muted)}
+.ghForm input{width:100%;border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:9px 11px;outline:none;font-size:13.5px}
+.ghForm input:focus{border-color:var(--accent2)}.ghForm ol{margin:6px 0 0;padding-left:18px;color:var(--muted);line-height:1.7}.ghForm a{color:var(--blue)}
+#ghMsg{font-size:12.5px;font-weight:600;min-height:1em}#ghMsg.err,#srcInfo .err{color:var(--red)}
+.btn.gh.on{color:var(--green)}
+.published{background:color-mix(in srgb,var(--green) 14%,var(--panel));border:1px solid color-mix(in srgb,var(--green) 45%,transparent);border-radius:14px;padding:12px 14px;margin-bottom:16px;font-size:13px}
+.published[hidden]{display:none}.published a{color:var(--green);font-weight:700}
 .chk{display:flex!important;grid-auto-flow:column;align-items:center;gap:8px}
 .dlg-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}.dlg-actions .spacer{flex:1}
 .loadErr{background:color-mix(in srgb,var(--red) 14%,var(--panel));border:1px solid var(--red);border-radius:12px;padding:14px;margin-bottom:16px}
@@ -99,7 +107,8 @@ dialog::backdrop{background:#0008;backdrop-filter:blur(4px)}
  <a class="brand" href="index.html" aria-label="Bawabtek home"><svg class="mark" role="img" aria-label="Diriyah Doorway logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><clipPath id="markdoor"><path d="M23 56V41a9 9 0 0 1 18 0v15z"/></clipPath></defs><path d="M9.5 56L12 22H13V22H13V20H14.3V20H14.3V18H15.1V18H15.1V15.5H16.9V15.5H16.9V18H17.7V18H17.7V20H19V20H19V22H20V22H21V22H21V20H22.3V20H22.3V18H23.1V18H23.1V15.5H24.9V15.5H24.9V18H25.7V18H25.7V20H27V20H27V22H28V22H29V22H29V20H30.3V20H30.3V18H31.1V18H31.1V15.5H32.9V15.5H32.9V18H33.7V18H33.7V20H35V20H35V22H36V22H37V22H37V20H38.3V20H38.3V18H39.1V18H39.1V15.5H40.9V15.5H40.9V18H41.7V18H41.7V20H43V20H43V22H44V22H45V22H45V20H46.3V20H46.3V18H47.1V18H47.1V15.5H48.9V15.5H48.9V18H49.7V18H49.7V20H51V20H51V22H52V22L54.5 56Z" fill="#B8743A"/><path d="M15.5 26.5h5L18 31zM43.5 26.5h5L46 31z" fill="#5A3317"/><g clip-path="url(#markdoor)"><rect x="23" y="30" width="10" height="26" fill="#F2BC55"/><rect x="33" y="30" width="8" height="26" fill="#3A220F"/></g><path d="M55 3.5l1.3 3.2 3.2 1.3-3.2 1.3-1.3 3.2-1.3-3.2-3.2-1.3 3.2-1.3z" fill="#E8B84A"/></svg><div><h1>Bawabtek</h1></div></a>
  <div class="actions">
   <a class="btn back" href="index.html">← Back to tracker</a>
-  <button class="btn" id="reloadBtn" type="button" title="Read app.js from disk again">Reload</button>
+  <button class="btn gh" id="ghBtn" type="button" title="GitHub publishing settings">Connect GitHub</button>
+  <button class="btn" id="reloadBtn" type="button" title="Read app.js again">Reload</button>
   <button class="btn" id="themeBtn" type="button"></button>
   <button class="btn" id="lockBtn" type="button">Lock</button>
  </div>
@@ -107,7 +116,7 @@ dialog::backdrop{background:#0008;backdrop-filter:blur(4px)}
 
 <main class="adm">
  <div class="adm-head">
-  <div><div class="eyebrow">Admin</div><h2>Company manager</h2><p class="muted small" style="margin:4px 0 0">Edits stay as a draft in this browser until you download the new <span class="mono">app.js</span>. Not linked from the tracker; open it at <span class="mono">/admin.html</span>.</p></div>
+  <div><div class="eyebrow">Admin</div><h2>Company manager</h2><p class="muted small" style="margin:4px 0 0">Edits stay as a draft in this browser until you publish. <span id="srcInfo"></span></p></div>
   <button class="btn primary" id="addBtn" type="button">+ Add company</button>
  </div>
  <div class="loadErr" id="loadErr" hidden></div>
@@ -115,10 +124,11 @@ dialog::backdrop{background:#0008;backdrop-filter:blur(4px)}
  <div class="changes" id="changes" hidden>
   <div class="grow"><div id="chgText"></div><details><summary>Show changes</summary><ul id="chgList"></ul></details></div>
   <button class="btn" id="discardBtn" type="button">Discard draft</button>
-  <button class="btn" id="copyBtn" type="button" title="Copy just the companies line">Copy line 1</button>
-  <button class="btn primary" id="dlBtn" type="button"><svg><use href="#i-dl"/></svg>Download app.js</button>
+  <button class="btn" id="dlBtn" type="button" title="Download the new app.js to upload by hand"><svg><use href="#i-dl"/></svg>Download</button>
+  <button class="btn primary" id="pubBtn" type="button">Publish to site</button>
  </div>
 
+ <div class="published" id="published" role="status" hidden></div>
  <div class="adm-stats" id="stats"></div>
 
  <div class="grid3">
@@ -174,7 +184,27 @@ dialog::backdrop{background:#0008;backdrop-filter:blur(4px)}
   <button class="btn primary" type="submit">Save to draft</button>
  </div>
 </form></dialog>
+<dialog id="ghDlg"><form id="ghForm" class="ghForm">
+ <h3>Publish to GitHub</h3>
+ <p class="muted small" style="margin:0">Publish saves the new <span class="mono">app.js</span> to your repository, and GitHub Pages updates the live site in about a minute. The token is kept only in this browser.</p>
+ <label>GitHub token<input type="password" name="token" autocomplete="off" spellcheck="false" placeholder="github_pat_…" required></label>
+ <details class="small"><summary>How to make a token</summary><ol>
+  <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → Fine-grained tokens → Generate new token</a>, signed in as the repo owner.</li>
+  <li>Repository access: <b>Only select repositories</b> → your Bawabtek repo.</li>
+  <li>Permissions → Repository permissions → <b>Contents: Read and write</b>. Nothing else.</li>
+  <li>Pick an expiry, generate, and paste it here.</li></ol></details>
+ <div class="r2">
+  <label>Repository<input type="text" name="repo" spellcheck="false" required></label>
+  <label>Branch<input type="text" name="branch" spellcheck="false" required></label>
+ </div>
+ <div id="ghMsg" role="status"></div>
+ <div class="dlg-actions">
+  <button class="btn danger" type="button" id="ghOff">Disconnect</button><span class="spacer"></span>
+  <button class="btn" type="button" id="ghCancel">Cancel</button>
+  <button class="btn primary" type="submit">Save &amp; check</button>
+ </div>
+</form></dialog>
 <datalist id="catList"></datalist><datalist id="cityList"></datalist>
 <div class="toast" id="toast"></div>
-<script src="admin.js?v=3"></script>
+<script src="admin.js?v=5"></script>
 </body></html>
