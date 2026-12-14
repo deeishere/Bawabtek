@@ -1,0 +1,337 @@
+/* Bawabtek admin — local-only company manager.
+   Reads lines 1, 3 and 4 of app.js (companies, LOGOS, DARK_LOGOS), keeps edits as a draft
+   in this browser, and downloads an updated app.js you drop back into the folder. */
+// Password: set with `python3 set_admin_password.py` (stores only a salted PBKDF2 hash, never the password).
+const ADMIN_PASS={"salt": "baca58dd8c613bbfc0dddb52072c7fde", "hash": "a1183126535847cf02ecd451ae81a4df24e345ee69808b0e5722039b2e2d319a", "iter": 200000};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const LS={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}},del:k=>{try{localStorage.removeItem(k)}catch{}}};
+const DRAFT='bawabtek-admin-draft-v1';
+const FIELDS=['name','category','domain','city','site','careers','gdp','gdpName','linkedin'];
+const KEY_ORDER=['name','category','domain','city','site','gdp','gdpName','careers','linkedin'];
+
+let src={lines:[],companies:[],logos:{},dark:[]}; // what app.js holds on disk
+let companies=[],logos={},dark=[];                // working copy
+let logoFiles=null;                                // files in logos/ (null = listing unavailable)
+let editing=-1,filter={q:'',cat:'',issue:''};
+
+/* ---------- load ---------- */
+const grab=(line,prefix)=>{const s=line.trim();if(!s.startsWith(prefix))throw new Error('Unexpected app.js layout near: '+s.slice(0,40));return JSON.parse(s.slice(prefix.length).replace(/;$/,''))};
+async function load(){
+ const txt=await (await fetch('app.js?admin='+Date.now())).text();
+ const lines=txt.split('\n');
+ src={lines,companies:grab(lines[0],'const companies = '),logos:grab(lines[2],'const LOGOS='),dark:grab(lines[3],'const DARK_LOGOS=')};
+ try{
+  const html=await (await fetch('logos/')).text();
+  const found=[...html.matchAll(/href="([^"?/]+\.(?:png|svg|jpe?g|webp))"/gi)].map(m=>'logos/'+decodeURIComponent(m[1]));
+  logoFiles=found.length?new Set(found):null;
+ }catch{logoFiles=null}
+ const d=JSON.parse(LS.get(DRAFT)||'null');
+ if(d&&d.base===fingerprint(src)){({companies,logos,dark}=d)}
+ else{if(d)toast('app.js changed on disk, so the old draft was dropped');reset()}
+ refresh();
+}
+const fingerprint=s=>s.lines[0].length+':'+s.lines[2].length+':'+s.lines[3].length+':'+s.companies.length;
+function reset(){companies=structuredClone(src.companies);logos={...src.logos};dark=[...src.dark]}
+function save(){LS.set(DRAFT,JSON.stringify({base:fingerprint(src),companies,logos,dark}))}
+
+/* ---------- checks ---------- */
+const ISSUES={
+ dupName:{label:'Duplicate name',sev:'err'},
+ dupDomain:{label:'Duplicate domain',sev:'err'},
+ badDomain:{label:'Domain has http/www or a path',sev:'err'},
+ gdpPair:{label:'GDP link without name (or the reverse)',sev:'err'},
+ badUrl:{label:'Link is not https',sev:'warn'},
+ logoMissingFile:{label:'Logo file not in logos/',sev:'err'},
+ noLogo:{label:'No local logo',sev:'info'},
+ noCareers:{label:'No careers page',sev:'info'},
+ noLinkedin:{label:'No LinkedIn page',sev:'info'},
+ rareCategory:{label:'Category used only once',sev:'warn'},
+};
+function check(){
+ const by=(f)=>companies.reduce((m,c)=>{const k=(c[f]||'').toLowerCase().trim();if(k)(m[k]=m[k]||[]).push(c);return m},{});
+ const names=by('name'),doms=by('domain'),cats=by('category');
+ return companies.map(c=>{
+  const out=[];
+  if(names[c.name.toLowerCase().trim()].length>1)out.push('dupName');
+  if(c.domain&&doms[c.domain.toLowerCase().trim()].length>1)out.push('dupDomain');
+  if(!c.domain||/^https?:|^www\.|\/|\s/i.test(c.domain))out.push('badDomain');
+  if(!!c.gdp!==!!c.gdpName)out.push('gdpPair');
+  if(['site','careers','gdp','linkedin'].some(f=>c[f]&&!/^https:\/\//.test(c[f])))out.push('badUrl');
+  const lp=logos[c.domain];
+  if(lp&&logoFiles&&!logoFiles.has(lp))out.push('logoMissingFile');
+  if(!lp)out.push('noLogo');
+  if(!c.careers)out.push('noCareers');
+  if(!c.linkedin)out.push('noLinkedin');
+  if(c.category&&cats[c.category.toLowerCase().trim()].length===1)out.push('rareCategory');
+  return out;
+ });
+}
+
+/* ---------- render ---------- */
+let issues=[];
+function refresh(){issues=check();save();renderStats();renderBars();renderIssues();renderFilters();renderTable();renderChanges()}
+
+function renderStats(){
+ const n=companies.length,pct=k=>n?Math.round(companies.filter(k).length/n*100):0,cnt=k=>companies.filter(k).length;
+ const errs=issues.filter(l=>l.some(i=>ISSUES[i].sev==='err')).length;
+ const tiles=[
+  ['Companies',n,'',  'var(--accent2)'],
+  ['With GDP page',cnt(c=>c.gdp),pct(c=>c.gdp)+'%','var(--violet)'],
+  ['With careers page',cnt(c=>c.careers),pct(c=>c.careers)+'%','var(--blue)'],
+  ['With LinkedIn',cnt(c=>c.linkedin),pct(c=>c.linkedin)+'%','var(--green)'],
+  ['With local logo',cnt(c=>logos[c.domain]),pct(c=>logos[c.domain])+'%','var(--amber)'],
+  ['Entries with errors',errs,'',errs?'var(--red)':'var(--green)'],
+ ];
+ $('#stats').innerHTML=tiles.map(([l,v,s,c])=>`<div class="stat" style="--c:${c}"><b>${v}</b><span>${l}${s?` · ${s}`:''}</span></div>`).join('');
+}
+function bars(el,field){
+ const m={};companies.forEach(c=>{const k=c[field]||'—';m[k]=(m[k]||0)+1});
+ const rows=Object.entries(m).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])),max=rows[0]?.[1]||1;
+ $(el).innerHTML=rows.map(([k,v])=>`<button class="bar" data-f="${field}" data-v="${esc(k)}" title="Filter by ${esc(k)}"><span class="bl">${esc(k)}</span><span class="bt"><i style="width:${v/max*100}%"></i></span><b>${v}</b></button>`).join('');
+}
+function renderBars(){bars('#byCat','category');bars('#byCity','city');$('#catCount').textContent=new Set(companies.map(c=>c.category)).size;$('#cityCount').textContent=new Set(companies.map(c=>c.city)).size}
+
+function renderIssues(){
+ const counts={};issues.flat().forEach(i=>counts[i]=(counts[i]||0)+1);
+ const keys=Object.keys(ISSUES).filter(k=>counts[k]);
+ let extra='';
+ if(logoFiles){
+  const used=new Set(Object.values(logos)),unused=[...logoFiles].filter(f=>!used.has(f)).sort();
+  const orphan=Object.keys(logos).filter(d=>!companies.some(c=>c.domain===d));
+  if(unused.length)extra+=`<details class="iss warn"><summary><span class="dot"></span>Logo files not used by any company<b>${unused.length}</b></summary><div class="mono">${unused.map(esc).join('<br>')}</div></details>`;
+  if(orphan.length)extra+=`<details class="iss warn"><summary><span class="dot"></span>LOGOS entries with no matching company<b>${orphan.length}</b></summary><div class="mono">${orphan.map(esc).join('<br>')}</div></details>`;
+ }else extra='<p class="muted small">Couldn\'t list the logos/ folder, so logo-file checks are off. Open this page through the local server (python3 -m http.server).</p>';
+ $('#issues').innerHTML=(keys.length?keys.map(k=>`<button class="iss ${ISSUES[k].sev}${filter.issue===k?' on':''}" data-issue="${k}"><span class="dot"></span>${ISSUES[k].label}<b>${counts[k]}</b></button>`).join(''):'<p class="muted">No issues found.</p>')+extra;
+}
+
+function renderFilters(){
+ const cats=[...new Set(companies.map(c=>c.category))].sort();
+ $('#fCat').innerHTML='<option value="">All categories</option>'+cats.map(c=>`<option${c===filter.cat?' selected':''}>${esc(c)}</option>`).join('');
+ $('#fIssue').innerHTML='<option value="">Any health</option>'+Object.entries(ISSUES).map(([k,v])=>`<option value="${k}"${k===filter.issue?' selected':''}>${esc(v.label)}</option>`).join('');
+ $('#catList').innerHTML=cats.map(c=>`<option value="${esc(c)}">`).join('');
+ $('#cityList').innerHTML=[...new Set(companies.map(c=>c.city))].sort().map(c=>`<option value="${esc(c)}">`).join('');
+}
+
+const linkCell=(u,label)=>u?`<a href="${esc(u)}" target="_blank" rel="noopener" class="ok" title="${esc(u)}">${label}</a>`:'<span class="miss">—</span>';
+function renderTable(){
+ const q=filter.q.toLowerCase();
+ const rows=companies.map((c,i)=>({c,i})).filter(({c,i})=>
+  (!filter.cat||c.category===filter.cat)&&(!filter.city||c.city===filter.city)&&
+  (!filter.issue||issues[i].includes(filter.issue))&&
+  (!q||[c.name,c.domain,c.category,c.city,c.gdpName].join(' ').toLowerCase().includes(q)));
+ const changed=changedSet();
+ $('#tbody').innerHTML=rows.map(({c,i})=>{
+  const lp=logos[c.domain];
+  const tags=issues[i].filter(k=>ISSUES[k].sev!=='info').map(k=>`<span class="tag ${ISSUES[k].sev}">${ISSUES[k].label}</span>`).join('');
+  return `<tr${changed.has(c.name)?' class="chg"':''}>
+   <td><span class="lg${dark.includes(c.domain)?' dk':''}">${lp?`<img src="${esc(lp)}" alt="" onerror="this.replaceWith('?')">`:'<em>—</em>'}</span></td>
+   <td><b>${esc(c.name)}</b>${tags?`<div class="tags">${tags}</div>`:''}</td>
+   <td>${esc(c.category)}</td><td>${esc(c.city)}</td><td class="mono">${esc(c.domain)}</td>
+   <td>${linkCell(c.careers,'Careers')}</td><td>${linkCell(c.gdp,'GDP')}</td><td>${linkCell(c.linkedin,'LinkedIn')}</td>
+   <td class="act"><button class="btn sm" data-edit="${i}">Edit</button></td></tr>`}).join('');
+ $('#shown').textContent=`${rows.length} of ${companies.length} shown`;
+ $('#empty').hidden=rows.length>0;
+ const f=[filter.cat,filter.city&&('City: '+filter.city),filter.issue&&ISSUES[filter.issue].label].filter(Boolean);
+ $('#active').innerHTML=f.length?`Filtered by ${f.map(esc).join(' · ')} <button class="linkish" id="clearF">Clear</button>`:'';
+}
+
+/* ---------- change tracking ---------- */
+function diff(){
+ const key=c=>c.name,before=new Map(src.companies.map(c=>[key(c),c])),after=new Map(companies.map(c=>[key(c),c]));
+ const added=companies.filter(c=>!before.has(key(c))).map(key);
+ const removed=src.companies.filter(c=>!after.has(key(c))).map(key);
+ const edited=companies.filter(c=>before.has(key(c))&&JSON.stringify(c)!==JSON.stringify(before.get(key(c)))).map(key);
+ const logosChanged=JSON.stringify(logos)!==JSON.stringify(src.logos)||JSON.stringify(dark)!==JSON.stringify(src.dark);
+ return {added,removed,edited,logosChanged,total:added.length+removed.length+edited.length+(logosChanged?1:0)};
+}
+const changedSet=()=>{const d=diff();return new Set([...d.added,...d.edited])};
+function renderChanges(){
+ const d=diff(),bar=$('#changes');
+ bar.hidden=!d.total;
+ if(!d.total)return;
+ const parts=[d.added.length&&`${d.added.length} added`,d.edited.length&&`${d.edited.length} edited`,d.removed.length&&`${d.removed.length} removed`,d.logosChanged&&'logo map changed'].filter(Boolean);
+ $('#chgText').innerHTML=`<b>Unsaved draft:</b> ${parts.join(', ')}. <span class="muted">Download app.js and replace the file in the project folder to publish.</span>`;
+ $('#chgList').innerHTML=[...d.added.map(n=>`<li class="a">+ ${esc(n)}</li>`),...d.edited.map(n=>`<li class="e">~ ${esc(n)}</li>`),...d.removed.map(n=>`<li class="r">− ${esc(n)}</li>`)].join('');
+}
+
+/* ---------- edit form ---------- */
+const form=()=>$('#editForm');
+function openEdit(i){
+ editing=i;const c=i>=0?companies[i]:{};
+ $('#dlgTitle').textContent=i>=0?'Edit '+c.name:'Add a company';
+ FIELDS.forEach(f=>form().elements[f].value=c[f]||'');
+ form().elements.logo.value=(c.domain&&logos[c.domain])||'';
+ form().elements.dark.checked=!!(c.domain&&dark.includes(c.domain));
+ $('#delBtn').hidden=i<0;$('#formErr').textContent='';
+ updateLogoHint();
+ $('#dlg').showModal();form().elements.name.focus();
+}
+function updateLogoHint(){
+ const d=form().elements.domain.value.trim().toLowerCase(),guess=d?`logos/${d.replace(/\./g,'-')}`:'';
+ const found=logoFiles&&guess?['.svg','.png'].map(x=>guess+x).find(p=>logoFiles.has(p)):null;
+ const cur=form().elements.logo.value.trim();
+ $('#logoHint').innerHTML=!d?'':found&&cur!==found?`Found <span class="mono">${esc(found)}</span> <button type="button" class="linkish" id="useLogo" data-p="${esc(found)}">Use it</button>`:
+  cur?(logoFiles&&!logoFiles.has(cur)?'<span class="err">That file isn\'t in logos/.</span>':''):`Expected name: <span class="mono">${esc(guess)}.svg</span> or <span class="mono">.png</span>. Leave empty to use the favicon.`;
+ const img=$('#logoPrev');img.hidden=!cur;if(cur)img.src=cur;img.parentElement.classList.toggle('dk',form().elements.dark.checked);
+}
+function readForm(){
+ const el=form().elements,o={};
+ FIELDS.forEach(f=>{const v=el[f].value.trim();if(v)o[f]=v});
+ if(o.domain)o.domain=o.domain.toLowerCase().replace(/^https?:\/\//,'').replace(/^www\./,'').replace(/\/.*$/,'');
+ return o;
+}
+function validate(o){
+ const e=[];
+ ['name','category','domain','city'].forEach(f=>{if(!o[f])e.push(`${f} is required`)});
+ if(!!o.gdp!==!!o.gdpName)e.push('GDP link and GDP program name go together: fill both or neither');
+ ['site','careers','gdp','linkedin'].forEach(f=>{if(o[f]&&!/^https:\/\/\S+$/.test(o[f]))e.push(`${f} must be a full https:// link`)});
+ if(o.name&&companies.some((c,i)=>i!==editing&&c.name.toLowerCase()===o.name.toLowerCase()))e.push('Another company already has this name');
+ if(o.domain&&companies.some((c,i)=>i!==editing&&c.domain===o.domain))e.push('Another company already uses this domain');
+ return e;
+}
+function ordered(o,prev){
+ const keys=prev?[...Object.keys(prev).filter(k=>k in o),...KEY_ORDER.filter(k=>k in o&&!(k in prev))]:KEY_ORDER.filter(k=>k in o);
+ return Object.fromEntries(keys.map(k=>[k,o[k]]));
+}
+function submitEdit(ev){
+ ev.preventDefault();
+ const o=readForm(),errs=validate(o);
+ if(errs.length){$('#formErr').innerHTML=errs.map(esc).join('<br>');return}
+ const prev=editing>=0?companies[editing]:null,el=form().elements;
+ const entry=ordered(o,prev);
+ if(prev&&prev.domain!==entry.domain){delete logos[prev.domain];dark=dark.filter(d=>d!==prev.domain)}
+ const lp=el.logo.value.trim();
+ if(lp)logos[entry.domain]=lp;else delete logos[entry.domain];
+ dark=dark.filter(d=>d!==entry.domain);if(el.dark.checked)dark.push(entry.domain);
+ if(prev)companies[editing]=entry;
+ else{ // insert after the last company in the same category, so the source stays grouped
+  let at=-1;companies.forEach((c,i)=>{if(c.category===entry.category)at=i});
+  companies.splice(at<0?companies.length:at+1,0,entry);
+ }
+ $('#dlg').close();refresh();toast(prev?'Saved to draft':'Added to draft');
+}
+function deleteCurrent(){
+ const c=companies[editing];
+ if(!confirm(`Remove ${c.name} from the draft? Nothing changes on disk until you download app.js.`))return;
+ companies.splice(editing,1);
+ if(!companies.some(x=>x.domain===c.domain)){delete logos[c.domain];dark=dark.filter(d=>d!==c.domain)}
+ $('#dlg').close();refresh();toast('Removed from draft');
+}
+
+/* ---------- export ---------- */
+// Match app.js's existing style: Python-like json.dumps with ", " and ": " separators.
+const ser=v=>Array.isArray(v)?'['+v.map(ser).join(', ')+']':v&&typeof v==='object'?'{'+Object.entries(v).map(([k,x])=>JSON.stringify(k)+': '+ser(x)).join(', ')+'}':JSON.stringify(v);
+function buildAppJs(){
+ const lines=[...src.lines];
+ lines[0]='const companies = '+ser(companies)+';';
+ lines[2]='const LOGOS='+ser(logos)+';';
+ lines[3]='const DARK_LOGOS='+ser(dark)+';';
+ return lines.join('\n');
+}
+function download(name,text,type){const blob=new Blob([text],{type}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),2200)}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-edit],[data-issue],.bar,#clearF,#useLogo');
+ if(!t)return;
+ if(t.dataset.edit!==undefined)openEdit(+t.dataset.edit);
+ else if(t.dataset.issue){filter.issue=filter.issue===t.dataset.issue?'':t.dataset.issue;renderIssues();renderFilters();renderTable();$('#list').scrollIntoView({behavior:'smooth'})}
+ else if(t.classList.contains('bar')){if(t.dataset.f==='category'){filter.cat=t.dataset.v;filter.city=''}else{filter.city=t.dataset.v;filter.cat=''}renderFilters();renderTable();$('#list').scrollIntoView({behavior:'smooth'})}
+ else if(t.id==='clearF'){filter={q:filter.q,cat:'',city:'',issue:''};renderIssues();renderFilters();renderTable()}
+ else if(t.id==='useLogo'){form().elements.logo.value=t.dataset.p;updateLogoHint()}
+});
+$('#q').addEventListener('input',e=>{filter.q=e.target.value;renderTable()});
+$('#fCat').addEventListener('change',e=>{filter.cat=e.target.value;renderTable()});
+$('#fIssue').addEventListener('change',e=>{filter.issue=e.target.value;renderIssues();renderTable()});
+$('#addBtn').onclick=()=>openEdit(-1);
+$('#editForm').addEventListener('submit',submitEdit);
+$('#cancelBtn').onclick=()=>$('#dlg').close();
+$('#delBtn').onclick=deleteCurrent;
+['domain','logo'].forEach(f=>form().elements[f].addEventListener('input',updateLogoHint));
+form().elements.dark.addEventListener('change',updateLogoHint);
+$('#dlBtn').onclick=()=>{download('app.js',buildAppJs(),'text/javascript');toast('app.js downloaded — replace the one in the project folder')};
+$('#copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText('const companies = '+ser(companies)+';');toast('Line 1 copied')}catch{toast('Copy failed')}};
+$('#discardBtn').onclick=()=>{if(confirm('Throw away every change in this draft?')){reset();refresh();toast('Draft discarded')}};
+$('#reloadBtn').onclick=()=>load().then(()=>toast('Reloaded from app.js'));
+document.addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&!$('#dlg').open){e.preventDefault();$('#q').focus()}});
+
+const tb=$('#themeBtn');
+function setTheme(t){document.documentElement.dataset.theme=t;tb.innerHTML=t==='dark'?'<svg><use href="#i-sun"/></svg>Light':'<svg><use href="#i-moon"/></svg>Dark';LS.set('company-theme',t)}
+tb.onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+setTheme(LS.get('company-theme')||'dark');
+
+const start=()=>load().catch(err=>{$('#loadErr').hidden=false;$('#loadErr').textContent='Could not read app.js: '+err.message+'. Open this page through a web server (python3 -m http.server 8766), not as a file.'});
+
+/* ---------- password gate ---------- */
+const SESS='bawabtek-admin-key';
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+/* Plain-JS PBKDF2-HMAC-SHA256, used when crypto.subtle is missing (file:// or plain http). */
+const K256=new Uint32Array([0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2]);
+const H0=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+const W=new Uint32Array(64);
+function compress(st,blk){ // st: Uint32Array(8) updated in place; blk: 16 words
+ for(let i=0;i<16;i++)W[i]=blk[i];
+ for(let i=16;i<64;i++){const a=W[i-15],b=W[i-2];W[i]=(((a>>>7|a<<25)^(a>>>18|a<<14)^(a>>>3))+W[i-7]+((b>>>17|b<<15)^(b>>>19|b<<13)^(b>>>10))+W[i-16])|0}
+ let[a,b,c,d,e,f,g,h]=st;
+ for(let i=0;i<64;i++){
+  const t1=(h+((e>>>6|e<<26)^(e>>>11|e<<21)^(e>>>25|e<<7))+((e&f)^(~e&g))+K256[i]+W[i])|0;
+  const t2=(((a>>>2|a<<30)^(a>>>13|a<<19)^(a>>>22|a<<10))+((a&b)^(a&c)^(b&c)))|0;
+  h=g;g=f;f=e;e=(d+t1)|0;d=c;c=b;b=a;a=(t1+t2)|0}
+ st[0]+=a;st[1]+=b;st[2]+=c;st[3]+=d;st[4]+=e;st[5]+=f;st[6]+=g;st[7]+=h;
+}
+function sha256(bytes){ // whole-message hash, used for long keys and the first HMAC round
+ const st=new Uint32Array(H0),len=bytes.length,n=((len+9+63)>>6)<<6,buf=new Uint8Array(n);
+ buf.set(bytes);buf[len]=0x80;const dv=new DataView(buf.buffer);dv.setUint32(n-4,len*8);dv.setUint32(n-8,Math.floor(len/2**29));
+ const blk=new Uint32Array(16);
+ for(let o=0;o<n;o+=64){for(let i=0;i<16;i++)blk[i]=dv.getUint32(o+i*4);compress(st,blk)}
+ return st;
+}
+const words2bytes=w=>{const b=new Uint8Array(w.length*4),dv=new DataView(b.buffer);w.forEach((x,i)=>dv.setUint32(i*4,x));return b};
+function pbkdf2js(pass,salt,iter){
+ let key=new TextEncoder().encode(pass);if(key.length>64)key=words2bytes(sha256(key));
+ const ip=new Uint8Array(64).fill(0x36),op=new Uint8Array(64).fill(0x5c);key.forEach((x,i)=>{ip[i]^=x;op[i]^=x});
+ const stI=new Uint32Array(H0),stO=new Uint32Array(H0),blk=new Uint32Array(16);
+ const dvI=new DataView(ip.buffer),dvO=new DataView(op.buffer);
+ for(let i=0;i<16;i++)blk[i]=dvI.getUint32(i*4);compress(stI,blk);
+ for(let i=0;i<16;i++)blk[i]=dvO.getUint32(i*4);compress(stO,blk);
+ const hmac=msg=>{ // msg: bytes; returns 8 words
+  const inner=new Uint32Array(stI),n=((64+msg.length+9+63)>>6)<<6,buf=new Uint8Array(n-64);
+  buf.set(msg);buf[msg.length]=0x80;const dv=new DataView(buf.buffer),bits=(64+msg.length)*8;dv.setUint32(buf.length-4,bits);
+  for(let o=0;o<buf.length;o+=64){for(let i=0;i<16;i++)blk[i]=dv.getUint32(o+i*4);compress(inner,blk)}
+  const outer=new Uint32Array(stO);for(let i=0;i<8;i++)blk[i]=inner[i];blk[8]=0x80000000;for(let i=9;i<15;i++)blk[i]=0;blk[15]=(64+32)*8;compress(outer,blk);return outer};
+ const s1=new Uint8Array(salt.length+4);s1.set(salt);s1[salt.length+3]=1;
+ let u=hmac(s1);const t=new Uint32Array(u);
+ // Later rounds hash a fixed 32-byte message: reuse one padded block.
+ const inner=new Uint32Array(8),outer=new Uint32Array(8);
+ for(let r=1;r<iter;r++){
+  inner.set(stI);for(let i=0;i<8;i++)blk[i]=u[i];blk[8]=0x80000000;for(let i=9;i<15;i++)blk[i]=0;blk[15]=(64+32)*8;compress(inner,blk);
+  outer.set(stO);for(let i=0;i<8;i++)blk[i]=inner[i];blk[8]=0x80000000;for(let i=9;i<15;i++)blk[i]=0;blk[15]=(64+32)*8;compress(outer,blk);
+  u=outer;for(let i=0;i<8;i++)t[i]^=u[i];
+ }
+ return hex(words2bytes(t).buffer);
+}
+async function derive(pass){
+ const salt=new Uint8Array(ADMIN_PASS.salt.match(/../g).map(h=>parseInt(h,16)));
+ if(!window.crypto?.subtle){await new Promise(r=>setTimeout(r,30));return pbkdf2js(pass,salt,ADMIN_PASS.iter)}
+ const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveBits']);
+ return hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt,iterations:ADMIN_PASS.iter},k,256));
+}
+function unlock(key){try{sessionStorage.setItem(SESS,key)}catch{}document.body.classList.remove('locked');$('#gate').remove();start()}
+(function gate(){
+ const g=$('#gate'),f=$('#gateForm'),msg=$('#gateMsg');
+ if(!ADMIN_PASS.hash){f.hidden=true;msg.innerHTML='No password is set yet. In the project folder run <span class="mono">python3 set_admin_password.py</span>, then reload.';return}
+ let saved=null;try{saved=sessionStorage.getItem(SESS)}catch{}
+ if(saved===ADMIN_PASS.hash)return unlock(saved);
+ f.elements.pass.focus();
+ let tries=0;
+ f.addEventListener('submit',async e=>{
+  e.preventDefault();const b=f.querySelector('button');b.disabled=true;msg.textContent='Checking…';
+  const key=await derive(f.elements.pass.value);
+  if(key===ADMIN_PASS.hash)return unlock(key);
+  tries++;f.elements.pass.value='';msg.textContent='Wrong password.';
+  setTimeout(()=>{b.disabled=false;f.elements.pass.focus()},Math.min(tries*700,5000)); // slow down guessing
+ });
+})();
+$('#lockBtn').onclick=()=>{try{sessionStorage.removeItem(SESS)}catch{}location.reload()};

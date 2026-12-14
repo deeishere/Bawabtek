@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><clipPath id="r"><rect width="64" height="64" rx="15"/></clipPath>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1F2A44"/><stop offset=".35" stop-color="#7A4A3A"/><stop offset=".5" stop-color="#E39B5B"/></linearGradient>
+<linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D9A066"/><stop offset="1" stop-color="#A9652F"/></linearGradient>
+<linearGradient id="lit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE7A8"/><stop offset="1" stop-color="#F0AE45"/></linearGradient>
+<linearGradient id="spill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD98A" stop-opacity=".85"/><stop offset="1" stop-color="#FFD98A" stop-opacity="0"/></linearGradient>
+<radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFD98A" stop-opacity=".55"/><stop offset="1" stop-color="#FFD98A" stop-opacity="0"/></radialGradient>
+<clipPath id="door"><path d="M22 56V42a10 10 0 0 1 20 0v14z"/></clipPath></defs>
+<g clip-path="url(#r)"><rect width="64" height="64" fill="url(#sky)"/>
+<path d="M50 6.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z" fill="#FFE7A8"/>
+<path d="M0 64V20H1V20H1V18H2.5V18H2.5V16H3V16H3V14H5V14H5V16H5.5V16H5.5V18H7V18H7V20H8V20H9V20H9V18H10.5V18H10.5V16H11V16H11V14H13V14H13V16H13.5V16H13.5V18H15V18H15V20H16V20H17V20H17V18H18.5V18H18.5V16H19V16H19V14H21V14H21V16H21.5V16H21.5V18H23V18H23V20H24V20H25V20H25V18H26.5V18H26.5V16H27V16H27V14H29V14H29V16H29.5V16H29.5V18H31V18H31V20H32V20H33V20H33V18H34.5V18H34.5V16H35V16H35V14H37V14H37V16H37.5V16H37.5V18H39V18H39V20H40V20H41V20H41V18H42.5V18H42.5V16H43V16H43V14H45V14H45V16H45.5V16H45.5V18H47V18H47V20H48V20H49V20H49V18H50.5V18H50.5V16H51V16H51V14H53V14H53V16H53.5V16H53.5V18H55V18H55V20H56V20H57V20H57V18H58.5V18H58.5V16H59V16H59V14H61V14H61V16H61.5V16H61.5V18H63V18H63V20H64V20V64Z" fill="url(#wall)"/>
+<g fill="#5A3317"><path d="M13 25h5l-2.5 4.5zM29.5 25h5L32 29.5zM46 25h5l-2.5 4.5z"/></g>
+<rect x="6" y="21.5" width="52" height="1.2" fill="#F3C48C" opacity=".5"/>
+<circle cx="32" cy="45" r="17" fill="url(#glow)"/>
+<path d="M19.5 56V42a12.5 12.5 0 0 1 25 0v14z" fill="#8A4E22"/>
+<path d="M22 56V42a10 10 0 0 1 20 0v14z" fill="url(#lit)"/>
+<g clip-path="url(#door)"><path d="M33 31h10v25H33z" fill="#3A220F"/>
+<g fill="#E8B84A"><path d="M35 36h6l-3 3zM35 41h6l-3 3zM35 46h6l-3 3z" opacity=".9"/></g>
+<path d="M33 31v25" stroke="#1F1208" stroke-width="1"/></g>
+<rect x="0" y="56" width="64" height="8" fill="#8F5226"/>
+<path d="M22 56h11l9 8H14z" fill="url(#spill)"/></g></svg>

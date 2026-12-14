@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Send a request — Bawabtek</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGRlZnM+PGNsaXBQYXRoIGlkPSJkIj48cGF0aCBkPSJNMjMgNTZWNDFhOSA5IDAgMCAxIDE4IDB2MTV6Ii8+PC9jbGlwUGF0aD48L2RlZnM+PHBhdGggZD0iTTkuNSA1NkwxMiAyMkgxM1YyMkgxM1YyMEgxNC4zVjIwSDE0LjNWMThIMTUuMVYxOEgxNS4xVjE1LjVIMTYuOVYxNS41SDE2LjlWMThIMTcuN1YxOEgxNy43VjIwSDE5VjIwSDE5VjIySDIwVjIySDIxVjIySDIxVjIwSDIyLjNWMjBIMjIuM1YxOEgyMy4xVjE4SDIzLjFWMTUuNUgyNC45VjE1LjVIMjQuOVYxOEgyNS43VjE4SDI1LjdWMjBIMjdWMjBIMjdWMjJIMjhWMjJIMjlWMjJIMjlWMjBIMzAuM1YyMEgzMC4zVjE4SDMxLjFWMThIMzEuMVYxNS41SDMyLjlWMTUuNUgzMi45VjE4SDMzLjdWMThIMzMuN1YyMEgzNVYyMEgzNVYyMkgzNlYyMkgzN1YyMkgzN1YyMEgzOC4zVjIwSDM4LjNWMThIMzkuMVYxOEgzOS4xVjE1LjVINDAuOVYxNS41SDQwLjlWMThINDEuN1YxOEg0MS43VjIwSDQzVjIwSDQzVjIySDQ0VjIySDQ1VjIySDQ1VjIwSDQ2LjNWMjBINDYuM1YxOEg0Ny4xVjE4SDQ3LjFWMTUuNUg0OC45VjE1LjVINDguOVYxOEg0OS43VjE4SDQ5LjdWMjBINTFWMjBINTFWMjJINTJWMjJMNTQuNSA1NloiIGZpbGw9IiNCODc0M0EiLz48cGF0aCBkPSJNMTUuNSAyNi41aDVMMTggMzF6TTQzLjUgMjYuNWg1TDQ2IDMxeiIgZmlsbD0iIzVBMzMxNyIvPjxnIGNsaXAtcGF0aD0idXJsKCNkKSI+PHJlY3QgeD0iMjMiIHk9IjMwIiB3aWR0aD0iMTAiIGhlaWdodD0iMjYiIGZpbGw9IiNGMkJDNTUiLz48cmVjdCB4PSIzMyIgeT0iMzAiIHdpZHRoPSI4IiBoZWlnaHQ9IjI2IiBmaWxsPSIjM0EyMjBGIi8+PC9nPjxwYXRoIGQ9Ik01NSAzLjVsMS4zIDMuMiAzLjIgMS4zLTMuMiAxLjMtMS4zIDMuMi0xLjMtMy4yLTMuMi0xLjMgMy4yLTEuM3oiIGZpbGw9IiNFOEI4NEEiLz48L3N2Zz4=">
+<link rel="stylesheet" href="styles.css?v=101">
+<style>
+.req{max-width:640px;margin:0 auto}
+.req h2{margin:6px 0 4px;font-size:24px;letter-spacing:-.03em}
+.req .sub{color:var(--muted);margin:0 0 20px}
+.form{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);display:grid;gap:14px}
+.form label{display:grid;gap:6px;font-size:12px;font-weight:700;color:var(--muted)}
+.form input,.form select,.form textarea{width:100%;border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:11px 13px;outline:none;font-size:14px;transition:.15s}
+.form textarea{min-height:150px;resize:vertical}
+.form input:focus,.form select:focus,.form textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+.form .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:560px){.form .row2{grid-template-columns:1fr}}
+.form button{justify-self:start}
+.msg{font-size:13px;font-weight:600;min-height:1em}
+.msg.ok{color:var(--green)}.msg.err{color:#e5534b}
+.back{text-decoration:none}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+ <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></symbol>
+ <symbol id="i-brief" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></symbol>
+ <symbol id="i-cap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></symbol>
+ <symbol id="i-li" viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></symbol>
+ <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+ <symbol id="i-dl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+ <symbol id="i-ul" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></symbol>
+ <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+</svg>
+
+<header><div class="wrap"><div class="top">
+ <a class="brand" href="index.html" aria-label="Bawabtek home"><svg class="mark" role="img" aria-label="Diriyah Doorway logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><clipPath id="markdoor"><path d="M23 56V41a9 9 0 0 1 18 0v15z"/></clipPath></defs><path d="M9.5 56L12 22H13V22H13V20H14.3V20H14.3V18H15.1V18H15.1V15.5H16.9V15.5H16.9V18H17.7V18H17.7V20H19V20H19V22H20V22H21V22H21V20H22.3V20H22.3V18H23.1V18H23.1V15.5H24.9V15.5H24.9V18H25.7V18H25.7V20H27V20H27V22H28V22H29V22H29V20H30.3V20H30.3V18H31.1V18H31.1V15.5H32.9V15.5H32.9V18H33.7V18H33.7V20H35V20H35V22H36V22H37V22H37V20H38.3V20H38.3V18H39.1V18H39.1V15.5H40.9V15.5H40.9V18H41.7V18H41.7V20H43V20H43V22H44V22H45V22H45V20H46.3V20H46.3V18H47.1V18H47.1V15.5H48.9V15.5H48.9V18H49.7V18H49.7V20H51V20H51V22H52V22L54.5 56Z" fill="#B8743A"/><path d="M15.5 26.5h5L18 31zM43.5 26.5h5L46 31z" fill="#5A3317"/><g clip-path="url(#markdoor)"><rect x="23" y="30" width="10" height="26" fill="#F2BC55"/><rect x="33" y="30" width="8" height="26" fill="#3A220F"/></g><path d="M55 3.5l1.3 3.2 3.2 1.3-3.2 1.3-1.3 3.2-1.3-3.2-3.2-1.3 3.2-1.3z" fill="#E8B84A"/></svg><div><h1>Bawabtek</h1></div></a>
+ <div class="actions">
+  <a class="btn back" href="index.html">← Back to tracker</a>
+  <button class="btn" id="themeBtn" type="button"></button>
+ </div>
+</div></div></header>
+
+<main>
+ <div class="req">
+  <div class="eyebrow">Contact</div>
+  <h2>Send me a request</h2>
+  <p class="sub">Suggest a company, report a broken link, or ask anything. Your message goes straight to my inbox.</p>
+  <form class="form" id="reqForm" action="https://api.web3forms.com/submit" method="POST">
+   <input type="hidden" name="access_key" value="28ee5ed2-73d7-40d0-b4f7-cd9a1447f1a5">
+   <input type="hidden" name="from_name" value="Bawabtek">
+   <input type="hidden" name="subject" value="Bawabtek">
+   <input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off">
+   <div class="row2">
+    <label>Your name<input name="name" type="text" maxlength="80" required autocomplete="name"></label>
+    <label>Your email<input name="email" type="email" required autocomplete="email"></label>
+   </div>
+   <label>Subject<input name="topic" type="text" maxlength="120" placeholder="Bawabtek"></label>
+   <label>Type of request
+    <select name="request_type">
+     <option>Add a company</option><option>Fix a link or detail</option><option>Feature idea</option><option>Other</option>
+    </select>
+   </label>
+   <label>Message<textarea name="message" maxlength="4000" required placeholder="Write your request…"></textarea></label>
+   <button class="btn primary" type="submit" id="sendBtn">Send request</button>
+   <div class="msg" id="msg" role="status"></div>
+  </form>
+ </div>
+ <section class="contact" aria-label="Contact">
+  <div class="contact-text"><div class="eyebrow">More about me</div><h3>doaa.engineer</h3><p>Portfolio, projects and other ways to reach me.</p></div>
+  <div class="contact-links"><a class="btn" href="https://doaa.engineer" target="_blank" rel="noopener"><svg><use href="#i-globe"/></svg>Visit doaa.engineer</a></div>
+ </section>
+</main>
+<script>
+const LS={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
+const tb=document.getElementById('themeBtn');
+function setTheme(t){document.documentElement.dataset.theme=t;tb.innerHTML=t==='dark'?'<svg><use href="#i-sun"/></svg>Light':'<svg><use href="#i-moon"/></svg>Dark';LS.set('company-theme',t)}
+tb.onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+setTheme(LS.get('company-theme')||'dark');
+
+const f=document.getElementById('reqForm'),msg=document.getElementById('msg'),btn=document.getElementById('sendBtn');
+f.addEventListener('submit',async e=>{
+ e.preventDefault();
+ f.subject.value='Bawabtek';
+ btn.disabled=true;btn.textContent='Sending…';msg.className='msg';msg.textContent='';
+ try{
+  const r=await fetch(f.action,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify((d=>{d.topic=d.topic.trim()||'Bawabtek';return d})(Object.fromEntries(new FormData(f))))});
+  const j=await r.json();
+  if(j.success){msg.className='msg ok';msg.textContent='Thank you! Your request was sent.';f.reset();f.subject.value='Bawabtek'}
+  else{msg.className='msg err';msg.textContent=j.message||'Could not send. Please try again.'}
+ }catch{msg.className='msg err';msg.textContent='Network error. Please try again.'}
+ btn.disabled=false;btn.textContent='Send request';
+});
+</script>
+</body></html>

@@ -1,0 +1,4 @@
+.DS_Store
+.claude/
+# Promo videos are large and not used by the site
+*.mp4

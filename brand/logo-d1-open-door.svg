@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D49455"/><stop offset="1" stop-color="#9A5F2E"/></linearGradient>
+<linearGradient id="lit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE7A8"/><stop offset="1" stop-color="#F0AE45"/></linearGradient>
+<clipPath id="door"><path d="M21 52V33a11 11 0 0 1 22 0v19z"/></clipPath></defs>
+<rect width="64" height="64" rx="15" fill="url(#g)"/>
+<g fill="#FCEBD5" opacity=".92"><path d="M11.5 11h5L14 16zM20.5 11h5L23 16zM29.5 11h5L32 16zM38.5 11h5L41 16zM47.5 11h5L50 16z"/></g>
+<path d="M18.5 52V33a13.5 13.5 0 0 1 27 0v19z" fill="#7A431B"/>
+<path d="M21 52V33a11 11 0 0 1 22 0v19z" fill="url(#lit)"/>
+<g clip-path="url(#door)"><path d="M33 20h10v32H33z" fill="#3A220F"/><g fill="#E8B84A"><path d="M35 29h6l-3 3zM35 35h6l-3 3zM35 41h6l-3 3z"/></g></g>
+<path d="M22 52h11l6 6H16z" fill="#FFE7A8" opacity=".55"/></svg>

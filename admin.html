@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin — Bawabtek</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGRlZnM+PGNsaXBQYXRoIGlkPSJkIj48cGF0aCBkPSJNMjMgNTZWNDFhOSA5IDAgMCAxIDE4IDB2MTV6Ii8+PC9jbGlwUGF0aD48L2RlZnM+PHBhdGggZD0iTTkuNSA1NkwxMiAyMkgxM1YyMkgxM1YyMEgxNC4zVjIwSDE0LjNWMThIMTUuMVYxOEgxNS4xVjE1LjVIMTYuOVYxNS41SDE2LjlWMThIMTcuN1YxOEgxNy43VjIwSDE5VjIwSDE5VjIySDIwVjIySDIxVjIySDIxVjIwSDIyLjNWMjBIMjIuM1YxOEgyMy4xVjE4SDIzLjFWMTUuNUgyNC45VjE1LjVIMjQuOVYxOEgyNS43VjE4SDI1LjdWMjBIMjdWMjBIMjdWMjJIMjhWMjJIMjlWMjJIMjlWMjBIMzAuM1YyMEgzMC4zVjE4SDMxLjFWMThIMzEuMVYxNS41SDMyLjlWMTUuNUgzMi45VjE4SDMzLjdWMThIMzMuN1YyMEgzNVYyMEgzNVYyMkgzNlYyMkgzN1YyMkgzN1YyMEgzOC4zVjIwSDM4LjNWMThIMzkuMVYxOEgzOS4xVjE1LjVINDAuOVYxNS41SDQwLjlWMThINDEuN1YxOEg0MS43VjIwSDQzVjIwSDQzVjIySDQ0VjIySDQ1VjIySDQ1VjIwSDQ2LjNWMjBINDYuM1YxOEg0Ny4xVjE4SDQ3LjFWMTUuNUg0OC45VjE1LjVINDguOVYxOEg0OS43VjE4SDQ5LjdWMjBINTFWMjBINTFWMjJINTJWMjJMNTQuNSA1NloiIGZpbGw9IiNCODc0M0EiLz48cGF0aCBkPSJNMTUuNSAyNi41aDVMMTggMzF6TTQzLjUgMjYuNWg1TDQ2IDMxeiIgZmlsbD0iIzVBMzMxNyIvPjxnIGNsaXAtcGF0aD0idXJsKCNkKSI+PHJlY3QgeD0iMjMiIHk9IjMwIiB3aWR0aD0iMTAiIGhlaWdodD0iMjYiIGZpbGw9IiNGMkJDNTUiLz48cmVjdCB4PSIzMyIgeT0iMzAiIHdpZHRoPSI4IiBoZWlnaHQ9IjI2IiBmaWxsPSIjM0EyMjBGIi8+PC9nPjxwYXRoIGQ9Ik01NSAzLjVsMS4zIDMuMiAzLjIgMS4zLTMuMiAxLjMtMS4zIDMuMi0xLjMtMy4yLTMuMi0xLjMgMy4yLTEuM3oiIGZpbGw9IiNFOEI4NEEiLz48L3N2Zz4=">
+<link rel="stylesheet" href="styles.css?v=101">
+<style>
+body.locked>header,body.locked>main{display:none}
+.gate{min-height:100vh;display:grid;place-items:center;padding:20px}
+.gate .wcard{text-align:center}
+.gate input{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:11px;background:var(--panel2);font-size:15px;text-align:center;outline:none}
+.gate input:focus{border-color:var(--accent2)}
+.gate .btn{width:100%;justify-content:center;margin-top:12px;padding:11px}
+#gateMsg{margin-top:12px;font-size:13px;color:var(--muted);min-height:1em}
+.small{font-size:12px}.muted{color:var(--muted)}.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+.adm-head{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:4px 0 16px}
+.adm-head h2{margin:4px 0 0;font-size:24px;letter-spacing:-.03em}
+.adm-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+.panel h3{margin:0 0 12px;font-size:14px;letter-spacing:-.01em;display:flex;justify-content:space-between;align-items:baseline}
+.panel h3 small{color:var(--muted);font-weight:500}
+.grid3{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:12px;margin-bottom:16px}
+@media(max-width:1100px){.grid3{grid-template-columns:1fr}}
+.bars{display:grid;gap:3px;max-height:330px;overflow:auto;padding-right:4px}
+.bar{display:grid;grid-template-columns:minmax(0,150px) 1fr 28px;align-items:center;gap:10px;background:none;border:0;padding:4px 6px;border-radius:8px;cursor:pointer;text-align:left;font-size:12.5px}
+.bar:hover{background:var(--panel2)}
+.bl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
+.bt{height:8px;background:var(--panel3);border-radius:99px;overflow:hidden}.bt i{display:block;height:100%;background:var(--accent2);border-radius:99px}
+.bar b{text-align:right;font-variant-numeric:tabular-nums}
+#issues{display:grid;gap:6px;align-content:start}
+.iss{display:flex;align-items:center;gap:10px;width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 11px;cursor:pointer;font-size:12.5px;text-align:left}
+.iss b{margin-left:auto;font-variant-numeric:tabular-nums}.iss.on{border-color:var(--accent2)}
+details.iss{display:block}details.iss summary{display:flex;align-items:center;gap:10px;list-style:none}details.iss .mono{margin-top:8px;max-height:140px;overflow:auto;color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--blue)}
+.err .dot{background:var(--red)}.warn .dot{background:var(--amber)}
+.changes{position:sticky;top:101px;z-index:15;display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:color-mix(in srgb,var(--amber) 14%,var(--panel));border:1px solid color-mix(in srgb,var(--amber) 45%,transparent);border-radius:14px;padding:12px 14px;margin-bottom:16px}
+.changes[hidden]{display:none}.changes .grow{flex:1;min-width:240px;font-size:13px}
+.changes details{font-size:12px;margin-top:4px}.changes ul{margin:6px 0 0;padding-left:16px;max-height:120px;overflow:auto}
+.changes li.a{color:var(--green)}.changes li.e{color:var(--amber)}.changes li.r{color:var(--red)}
+.ltools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.ltools .field{flex:1;min-width:220px;display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:0 12px}
+.ltools .field svg{width:15px;height:15px;color:var(--muted)}
+.ltools input,.ltools select{border:0;background:transparent;outline:none;padding:9px 0;width:100%}
+.ltools select{width:auto;border:1px solid var(--line);background:var(--panel);border-radius:11px;padding:9px 11px}
+#active{font-size:12px;color:var(--muted);margin:0 0 8px;min-height:1em}
+.adm table{min-width:1000px}.adm td{padding:9px 12px;font-size:13px}.adm th{padding:11px 12px;top:0}
+.adm .table-wrap{max-height:none}
+.adm tr.chg td{background:color-mix(in srgb,var(--amber) 8%,transparent)}
+.lg{width:34px;height:34px;border-radius:9px;background:#fff;display:grid;place-items:center;overflow:hidden;border:1px solid var(--line);color:#999;font-size:12px}
+.lg.dk{background:#1d1d1d}.lg img{max-width:80%;max-height:80%;object-fit:contain}.lg em{font-style:normal}
+.tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}
+.tag{font-size:10.5px;font-weight:700;border-radius:6px;padding:1px 6px}
+.tag.err{color:var(--red);background:color-mix(in srgb,var(--red) 14%,transparent)}.tag.warn{color:var(--amber);background:color-mix(in srgb,var(--amber) 14%,transparent)}
+a.ok{color:var(--green);text-decoration:none;font-weight:600;font-size:12px}a.ok:hover{text-decoration:underline}.miss{color:var(--faint)}
+.btn.sm{padding:5px 10px;font-size:12px}.act{text-align:right}
+.linkish{background:none;border:0;padding:0;color:var(--blue);cursor:pointer;font-weight:600;font-size:inherit;text-decoration:underline}
+.btn.danger{color:var(--red)}
+dialog{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);color:var(--text);padding:0;width:min(680px,94vw);box-shadow:var(--shadow)}
+html:not([data-theme="light"]) dialog{background:#232323}
+dialog::backdrop{background:#0008;backdrop-filter:blur(4px)}
+#editForm{display:grid;gap:12px;padding:22px}
+#editForm h3{margin:0;font-size:18px}
+#editForm label{display:grid;gap:5px;font-size:12px;font-weight:700;color:var(--muted)}
+#editForm label i{font-style:normal;font-weight:500;color:var(--faint)}
+#editForm input[type=text],#editForm input[type=url]{width:100%;border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:9px 11px;outline:none;font-size:13.5px}
+#editForm input:focus{border-color:var(--accent2)}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.r2{grid-template-columns:1fr}}
+.logoRow{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center}
+.logoRow .lg{width:52px;height:52px}
+#logoHint{font-size:12px;color:var(--muted);font-weight:500}#logoHint .err,#formErr{color:var(--red)}
+#formErr{font-size:12.5px;font-weight:600}
+.chk{display:flex!important;grid-auto-flow:column;align-items:center;gap:8px}
+.dlg-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}.dlg-actions .spacer{flex:1}
+.loadErr{background:color-mix(in srgb,var(--red) 14%,var(--panel));border:1px solid var(--red);border-radius:12px;padding:14px;margin-bottom:16px}
+</style>
+</head>
+<body class="locked">
+<div class="gate" id="gate"><div class="wcard">
+ <div class="eyebrow">Bawabtek</div><h2>Admin</h2><p>Enter the admin password.</p>
+ <form id="gateForm"><input name="pass" type="password" autocomplete="current-password" required aria-label="Admin password"><button class="btn primary" type="submit">Unlock</button></form>
+ <div id="gateMsg" role="status"></div>
+</div></div>
+<svg width="0" height="0" style="position:absolute">
+ <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></symbol>
+ <symbol id="i-brief" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></symbol>
+ <symbol id="i-cap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></symbol>
+ <symbol id="i-li" viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></symbol>
+ <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+ <symbol id="i-dl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+ <symbol id="i-ul" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></symbol>
+ <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+</svg>
+<header><div class="wrap"><div class="top">
+ <a class="brand" href="index.html" aria-label="Bawabtek home"><svg class="mark" role="img" aria-label="Diriyah Doorway logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><clipPath id="markdoor"><path d="M23 56V41a9 9 0 0 1 18 0v15z"/></clipPath></defs><path d="M9.5 56L12 22H13V22H13V20H14.3V20H14.3V18H15.1V18H15.1V15.5H16.9V15.5H16.9V18H17.7V18H17.7V20H19V20H19V22H20V22H21V22H21V20H22.3V20H22.3V18H23.1V18H23.1V15.5H24.9V15.5H24.9V18H25.7V18H25.7V20H27V20H27V22H28V22H29V22H29V20H30.3V20H30.3V18H31.1V18H31.1V15.5H32.9V15.5H32.9V18H33.7V18H33.7V20H35V20H35V22H36V22H37V22H37V20H38.3V20H38.3V18H39.1V18H39.1V15.5H40.9V15.5H40.9V18H41.7V18H41.7V20H43V20H43V22H44V22H45V22H45V20H46.3V20H46.3V18H47.1V18H47.1V15.5H48.9V15.5H48.9V18H49.7V18H49.7V20H51V20H51V22H52V22L54.5 56Z" fill="#B8743A"/><path d="M15.5 26.5h5L18 31zM43.5 26.5h5L46 31z" fill="#5A3317"/><g clip-path="url(#markdoor)"><rect x="23" y="30" width="10" height="26" fill="#F2BC55"/><rect x="33" y="30" width="8" height="26" fill="#3A220F"/></g><path d="M55 3.5l1.3 3.2 3.2 1.3-3.2 1.3-1.3 3.2-1.3-3.2-3.2-1.3 3.2-1.3z" fill="#E8B84A"/></svg><div><h1>Bawabtek</h1></div></a>
+ <div class="actions">
+  <a class="btn back" href="index.html">← Back to tracker</a>
+  <button class="btn" id="reloadBtn" type="button" title="Read app.js from disk again">Reload</button>
+  <button class="btn" id="themeBtn" type="button"></button>
+  <button class="btn" id="lockBtn" type="button">Lock</button>
+ </div>
+</div></div></header>
+
+<main class="adm">
+ <div class="adm-head">
+  <div><div class="eyebrow">Admin</div><h2>Company manager</h2><p class="muted small" style="margin:4px 0 0">Edits stay as a draft in this browser until you download the new <span class="mono">app.js</span>. Not linked from the tracker; open it at <span class="mono">/admin.html</span>.</p></div>
+  <button class="btn primary" id="addBtn" type="button">+ Add company</button>
+ </div>
+ <div class="loadErr" id="loadErr" hidden></div>
+
+ <div class="changes" id="changes" hidden>
+  <div class="grow"><div id="chgText"></div><details><summary>Show changes</summary><ul id="chgList"></ul></details></div>
+  <button class="btn" id="discardBtn" type="button">Discard draft</button>
+  <button class="btn" id="copyBtn" type="button" title="Copy just the companies line">Copy line 1</button>
+  <button class="btn primary" id="dlBtn" type="button"><svg><use href="#i-dl"/></svg>Download app.js</button>
+ </div>
+
+ <div class="adm-stats" id="stats"></div>
+
+ <div class="grid3">
+  <section class="panel"><h3>Data health <small>click to filter</small></h3><div id="issues"></div></section>
+  <section class="panel"><h3>By category <small><span id="catCount">0</span> categories</small></h3><div class="bars" id="byCat"></div></section>
+  <section class="panel"><h3>By city <small><span id="cityCount">0</span> cities</small></h3><div class="bars" id="byCity"></div></section>
+ </div>
+
+ <section id="list">
+  <div class="ltools">
+   <div class="field"><svg><use href="#i-search"/></svg><input id="q" type="search" placeholder="Search name, domain, category, city…  ( / )"></div>
+   <select id="fCat"></select>
+   <select id="fIssue"></select>
+  </div>
+  <div id="active"></div>
+  <div class="table-wrap"><table>
+   <thead><tr><th>Logo</th><th>Company</th><th>Category</th><th>City</th><th>Domain</th><th>Careers</th><th>GDP</th><th>LinkedIn</th><th></th></tr></thead>
+   <tbody id="tbody"></tbody>
+  </table><div id="empty" class="empty" hidden>No companies match.</div></div>
+  <footer><span>Reads <span class="mono">app.js</span> lines 1, 3 and 4 (companies, LOGOS, DARK_LOGOS). Checklist for new entries: <span class="mono">ADD_COMPANY.md</span>.</span><span id="shown"></span></footer>
+ </section>
+</main>
+
+<dialog id="dlg"><form id="editForm" novalidate>
+ <h3 id="dlgTitle">Add a company</h3>
+ <label>Name <i>— put a former or local name in brackets</i><input type="text" name="name" required></label>
+ <div class="r2">
+  <label>Category<input type="text" name="category" list="catList" required></label>
+  <label>City<input type="text" name="city" list="cityList" required></label>
+ </div>
+ <div class="r2">
+  <label>Domain <i>— bare, no https:// or www.</i><input type="text" name="domain" required placeholder="example.com.sa"></label>
+  <label>Website <i>— only if not https://domain</i><input type="url" name="site"></label>
+ </div>
+ <label>Careers page<input type="url" name="careers" placeholder="https://"></label>
+ <div class="r2">
+  <label>GDP page<input type="url" name="gdp" placeholder="https://"></label>
+  <label>GDP program name<input type="text" name="gdpName"></label>
+ </div>
+ <label>LinkedIn page<input type="url" name="linkedin" placeholder="https://www.linkedin.com/company/…"></label>
+ <div class="logoRow">
+  <span class="lg"><img id="logoPrev" alt="" hidden></span>
+  <div style="display:grid;gap:6px">
+   <label>Logo file<input type="text" name="logo" placeholder="logos/example-com-sa.svg"></label>
+   <div id="logoHint"></div>
+   <label class="chk"><input type="checkbox" name="dark"> White or light logo (show on a dark tile)</label>
+  </div>
+ </div>
+ <div id="formErr" role="alert"></div>
+ <div class="dlg-actions">
+  <button class="btn danger" type="button" id="delBtn">Remove</button><span class="spacer"></span>
+  <button class="btn" type="button" id="cancelBtn">Cancel</button>
+  <button class="btn primary" type="submit">Save to draft</button>
+ </div>
+</form></dialog>
+<datalist id="catList"></datalist><datalist id="cityList"></datalist>
+<div class="toast" id="toast"></div>
+<script src="admin.js?v=3"></script>
+</body></html>
