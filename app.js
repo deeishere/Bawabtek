@@ -149,7 +149,7 @@ function stampStatus(tr,name,val,extra){
  if(val){
   const cur=getN(name).comment||'',d=new Date().toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
   let line=Object.fromEntries(STATUSES)[val]+' on '+d;
-  if(extra)line+=' — '+extra;
+  if(extra)line+='\n'+extra;
   if(val==='gdp')line+='\n'+gdpEstimate(companies.find(c=>c.name===name)||{name});
   patch.comment=cur.trim()?line+'\n'+cur:line;
   const t=tr.querySelector('textarea');if(t){clearTimeout(timers[name]);t.value=patch.comment;t.classList.add('has');autosize(t)}
