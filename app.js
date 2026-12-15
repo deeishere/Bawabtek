@@ -143,18 +143,33 @@ $('#rows').addEventListener('input',e=>{
  const tr=t.closest('.card'),name=tr.dataset.name;autosize(t);t.classList.toggle('has',!!t.value.trim());
  clearTimeout(timers[name]);timers[name]=setTimeout(()=>{setN(name,{comment:t.value});const s=tr.querySelector('.saved');s.classList.add('show');setTimeout(()=>s.classList.remove('show'),1200);(tr.querySelector('.upd')||{}).textContent=t.value?'Edited '+new Date().toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):''},400);
 });
-$('#rows').addEventListener('change',e=>{const s=e.target;if(!s.classList.contains('status'))return;s.dataset.s=s.value;
- const tr=s.closest('.card'),name=tr.dataset.name,patch={status:s.value};
- /* every status change stamps "<Status> on <date>" at the top of the comment */
- if(s.value){
+/* stamps "<Status> on <date>" (plus optional extra line) at the top of the comment */
+function stampStatus(tr,name,val,extra){
+ const patch={status:val};
+ if(val){
   const cur=getN(name).comment||'',d=new Date().toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
-  let line=Object.fromEntries(STATUSES)[s.value]+' on '+d;
-  if(s.value==='gdp')line+='\n'+gdpEstimate(companies.find(c=>c.name===name)||{name});
+  let line=Object.fromEntries(STATUSES)[val]+' on '+d;
+  if(extra)line+=' — '+extra;
+  if(val==='gdp')line+='\n'+gdpEstimate(companies.find(c=>c.name===name)||{name});
   patch.comment=cur.trim()?line+'\n'+cur:line;
   const t=tr.querySelector('textarea');if(t){clearTimeout(timers[name]);t.value=patch.comment;t.classList.add('has');autosize(t)}
   const u=tr.querySelector('.upd');if(u)u.textContent='Edited '+d;
  }
- setN(name,patch)});
+ setN(name,patch)}
+/* "Applied" asks which role first; the role goes into the comment */
+let rolePending=null;
+function askRole(s,tr,name,prev){rolePending={s,tr,name,prev};$('#roleCo').textContent=name;$('#roleName').value='';$('#roleModal').hidden=false;setTimeout(()=>$('#roleName').focus(),50)}
+function closeRole(save){const p=rolePending;if(!p)return;rolePending=null;$('#roleModal').hidden=true;
+ if(save===null){p.s.value=p.prev;p.s.dataset.s=p.prev;return}
+ const r=save.trim();p.s.dataset.s='applied';stampStatus(p.tr,p.name,'applied',r?'Role: '+r:'');toast(r?'Applied for '+r+' at '+p.name:'Marked as applied')}
+$('#roleForm').onsubmit=e=>{e.preventDefault();closeRole($('#roleName').value)};
+$('#roleSkip').onclick=()=>closeRole('');
+$('#roleCancel').onclick=()=>closeRole(null);
+$('#roleModal').addEventListener('keydown',e=>{if(e.key==='Escape')closeRole(null)});
+$('#rows').addEventListener('change',e=>{const s=e.target;if(!s.classList.contains('status'))return;
+ const tr=s.closest('.card'),name=tr.dataset.name;
+ if(s.value==='applied'){askRole(s,tr,name,getN(name).status||'');return}
+ s.dataset.s=s.value;stampStatus(tr,name,s.value)});
 $('#rows').addEventListener('click',e=>{const b=e.target.closest('.star');if(!b)return;const name=b.closest('.card').dataset.name,on=!getN(name).star;setN(name,{star:on});b.classList.toggle('on',on);b.closest('.card').classList.toggle('starred',on);b.textContent=on?'★':'☆'});
 
 ['search','starOnly'].forEach(id=>$('#'+id).addEventListener('input',render));

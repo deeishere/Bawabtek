@@ -16,7 +16,7 @@
 <meta property="og:image:alt" content="Bawabtek logo — Saudi Company Career Tracker">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://bawabtek.doaa.engineer/og-image.png">
-<link rel="stylesheet" href="styles.css?v=101">
+<link rel="stylesheet" href="styles.css?v=102">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute">
@@ -86,5 +86,14 @@
  <button class="btn primary" type="submit">Continue</button>
  <button class="btn linkish" type="button" id="welcomeRestore">Have a backup? Restore it</button>
 </form></div>
-<script src="app.js?v=101"></script>
+<div class="welcome" id="roleModal" hidden><form class="wcard" id="roleForm">
+ <div class="eyebrow">Applied at <span id="roleCo"></span></div>
+ <h2>Which role? 💼</h2>
+ <p>It will be added to your comments.</p>
+ <input id="roleName" type="text" maxlength="80" placeholder="e.g. Data Analyst" autocomplete="off">
+ <button class="btn primary" type="submit">Save</button>
+ <button class="btn linkish" type="button" id="roleSkip">Skip — just mark as applied</button>
+ <button class="btn linkish" type="button" id="roleCancel">Cancel</button>
+</form></div>
+<script src="app.js?v=102"></script>
 </body></html>
