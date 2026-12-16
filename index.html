@@ -16,7 +16,7 @@
 <meta property="og:image:alt" content="Bawabtek logo — Saudi Company Career Tracker">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://bawabtek.doaa.engineer/og-image.png">
-<link rel="stylesheet" href="styles.css?v=103">
+<link rel="stylesheet" href="styles.css?v=105">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute">
@@ -25,6 +25,10 @@
  <symbol id="i-cap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></symbol>
  <symbol id="i-li" viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></symbol>
  <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+ <symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z"/><circle cx="7.5" cy="7.5" r="1.5"/></symbol>
+ <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5-5.5 10.2-7.4 11.8a1 1 0 0 1-1.2 0C9.5 20.2 4 15 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></symbol>
+ <symbol id="i-flag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 8 2a6 6 0 0 0 3.6-1.2 1 1 0 0 1 1.4.9v9.5a1 1 0 0 1-.4.8A6 6 0 0 1 16 15c-3 0-5-2-8-2a6 6 0 0 0-4 1.5"/></symbol>
+ <symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol>
  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
  <symbol id="i-dl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
  <symbol id="i-ul" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></symbol>
@@ -55,9 +59,9 @@
 
  <div class="toolbar">
   <div class="field"><svg><use href="#i-search"/></svg><input id="search" type="search" placeholder="Search company, category or your comments…  ( / )"></div>
-  <details class="ms" id="category" data-all="All categories" data-many="categories"><summary>All categories</summary><div class="ms-list"></div></details>
-  <details class="ms" id="cityF" data-all="All cities" data-many="cities"><summary>All cities</summary><div class="ms-list"></div></details>
-  <details class="ms" id="statusF" data-all="Any status" data-many="statuses"><summary>Any status</summary><div class="ms-list"></div></details>
+  <details class="ms" id="category" data-all="All categories" data-many="categories"><summary><svg class="ms-ic"><use href="#i-tag"/></svg><span class="ms-txt">All categories</span><b class="ms-badge" hidden></b><svg class="ms-chev"><use href="#i-chev"/></svg></summary><div class="ms-pop"><div class="ms-head"><span>Filter by category</span><button type="button" class="ms-clear" disabled>Clear</button></div><input class="ms-search" type="search" placeholder="Search…" aria-label="Search categories"><div class="ms-list"></div><div class="ms-foot"><button type="button" class="ms-done">Show results</button></div></div></details>
+  <details class="ms" id="cityF" data-all="All cities" data-many="cities"><summary><svg class="ms-ic"><use href="#i-pin"/></svg><span class="ms-txt">All cities</span><b class="ms-badge" hidden></b><svg class="ms-chev"><use href="#i-chev"/></svg></summary><div class="ms-pop"><div class="ms-head"><span>Filter by city</span><button type="button" class="ms-clear" disabled>Clear</button></div><input class="ms-search" type="search" placeholder="Search…" aria-label="Search cities"><div class="ms-list"></div><div class="ms-foot"><button type="button" class="ms-done">Show results</button></div></div></details>
+  <details class="ms" id="statusF" data-all="Any status" data-many="statuses"><summary><svg class="ms-ic"><use href="#i-flag"/></svg><span class="ms-txt">Any status</span><b class="ms-badge" hidden></b><svg class="ms-chev"><use href="#i-chev"/></svg></summary><div class="ms-pop"><div class="ms-head"><span>Filter by my status</span><button type="button" class="ms-clear" disabled>Clear</button></div><div class="ms-list"></div><div class="ms-foot"><button type="button" class="ms-done">Show results</button></div></div></details>
   <select id="sort"><option value="name">Sort: A–Z</option><option value="category">Sort: Category</option><option value="status">Sort: Status</option><option value="updated">Sort: Recently noted</option></select>
   <label class="toggle"><input type="checkbox" id="starOnly">Starred only</label>
  </div>
@@ -95,5 +99,5 @@
  <button class="btn linkish" type="button" id="roleSkip">Skip — just mark as applied</button>
  <button class="btn linkish" type="button" id="roleCancel">Cancel</button>
 </form></div>
-<script src="app.js?v=104"></script>
+<script src="app.js?v=105"></script>
 </body></html>
