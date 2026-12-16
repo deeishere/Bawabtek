@@ -55,9 +55,9 @@
 
  <div class="toolbar">
   <div class="field"><svg><use href="#i-search"/></svg><input id="search" type="search" placeholder="Search company, category or your comments…  ( / )"></div>
-  <select id="category"><option value="">All categories</option></select>
-  <select id="cityF"><option value="">All cities</option></select>
-  <select id="statusF"><option value="">Any status</option></select>
+  <details class="ms" id="category" data-all="All categories" data-many="categories"><summary>All categories</summary><div class="ms-list"></div></details>
+  <details class="ms" id="cityF" data-all="All cities" data-many="cities"><summary>All cities</summary><div class="ms-list"></div></details>
+  <details class="ms" id="statusF" data-all="Any status" data-many="statuses"><summary>Any status</summary><div class="ms-list"></div></details>
   <select id="sort"><option value="name">Sort: A–Z</option><option value="category">Sort: Category</option><option value="status">Sort: Status</option><option value="updated">Sort: Recently noted</option></select>
   <label class="toggle"><input type="checkbox" id="starOnly">Starred only</label>
  </div>

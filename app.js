@@ -92,11 +92,15 @@ function row(c,i){
 }
 
 const cats=[...new Set(companies.map(c=>c.category))].sort();
-$('#category').append(new Option('🎓 Has a GDP program','__gdp'));
-cats.forEach(c=>$('#category').append(new Option(c,c)));
-STATUSES.slice(1).forEach(([v,l])=>$('#statusF').append(new Option(l,v)));
-[...new Set(companies.map(c=>c.city).filter(Boolean))].sort((a,b)=>(b==='Riyadh')-(a==='Riyadh')||a.localeCompare(b)).forEach(c=>$('#cityF').append(new Option(c,c)));
-$('#statusF').append(new Option('No status yet','none'));
+/* multi-select checkbox filters */
+function fillMs(id,items){$('#'+id+' .ms-list').innerHTML='<button type="button" class="ms-clear">Clear</button>'+items.map(([v,l])=>`<label><input type="checkbox" value="${esc(v)}">${esc(l)}</label>`).join('')}
+const picked=id=>new Set([...document.querySelectorAll('#'+id+' .ms-list input:checked')].map(i=>i.value));
+function msLabel(id){const d=$('#'+id),on=[...d.querySelectorAll('.ms-list input:checked')];
+ d.querySelector('summary').textContent=!on.length?d.dataset.all:on.length===1?on[0].parentNode.textContent:on.length+' '+d.dataset.many;d.classList.toggle('on',on.length>0)}
+function clearMs(id){document.querySelectorAll('#'+id+' .ms-list input').forEach(i=>i.checked=false);msLabel(id)}
+fillMs('category',[['__gdp','🎓 Has a GDP program'],...cats.map(c=>[c,c])]);
+fillMs('cityF',[...new Set(companies.map(c=>c.city).filter(Boolean))].sort((a,b)=>(b==='Riyadh')-(a==='Riyadh')||a.localeCompare(b)).map(c=>[c,c]));
+fillMs('statusF',[...STATUSES.slice(1),['none','No status yet']]);
 // quick-filter chips by top-level group
 const groupOf=c=>c.split(/\s*[&/]\s*/)[0].replace(/ portfolio$/,'').trim();
 const groups=[...new Set(companies.map(c=>groupOf(c.category)))];
@@ -104,7 +108,7 @@ const gCount=g=>companies.filter(c=>groupOf(c.category)===g).length;
 const topGroups=groups.sort((x,y)=>gCount(y)-gCount(x)).slice(0,9);
 let activeGroup='';
 function drawChips(){$('#chips').innerHTML=[['','All',companies.length],['__gdp','🎓 GDP',companies.filter(c=>c.gdp).length],...topGroups.map(g=>[g,g,gCount(g)])].map(([v,l,n])=>`<button class="chip${activeGroup===v?' on':''}" data-g="${esc(v)}">${esc(l)}<i>${n}</i></button>`).join('')}
-$('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;activeGroup=b.dataset.g;$('#category').value='';drawChips();render()});
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;activeGroup=b.dataset.g;clearMs('category');drawChips();render()});
 
 function stats(){
  $('#sTotal').textContent=companies.length;$('#sGdp').textContent=companies.filter(c=>c.gdp).length;
@@ -115,12 +119,12 @@ function stats(){
 }
 
 function render(){
- const city=$('#cityF').value,term=$('#search').value.trim().toLowerCase(),cat=$('#category').value,st=$('#statusF').value,sort=$('#sort').value,starOnly=$('#starOnly').checked;
+ const city=picked('cityF'),term=$('#search').value.trim().toLowerCase(),cat=picked('category'),st=picked('statusF'),sort=$('#sort').value,starOnly=$('#starOnly').checked;
  let list=companies.filter(c=>{const n=getN(c.name);
-  if(cat==='__gdp'?!c.gdp:cat&&c.category!==cat)return false;
-  if(city&&c.city!==city&&c.city!=='Multiple')return false;
+  if(cat.size&&!(cat.has(c.category)||(cat.has('__gdp')&&c.gdp)))return false;
+  if(city.size&&!city.has(c.city)&&c.city!=='Multiple')return false;
   if(activeGroup==='__gdp'?!c.gdp:activeGroup&&groupOf(c.category)!==activeGroup)return false;
-  if(st==='none'?n.status:st&&n.status!==st)return false;
+  if(st.size&&!st.has(n.status||'none'))return false;
   if(starOnly&&!n.star)return false;
   return !term||(c.name+' '+c.category+' '+c.domain+' '+(c.city||'')+' '+(c.gdpName||'')+' '+(n.comment||'')).toLowerCase().includes(term)});
  const by={
@@ -173,7 +177,12 @@ $('#rows').addEventListener('change',e=>{const s=e.target;if(!s.classList.contai
 $('#rows').addEventListener('click',e=>{const b=e.target.closest('.star');if(!b)return;const name=b.closest('.card').dataset.name,on=!getN(name).star;setN(name,{star:on});b.classList.toggle('on',on);b.closest('.card').classList.toggle('starred',on);b.textContent=on?'★':'☆'});
 
 ['search','starOnly'].forEach(id=>$('#'+id).addEventListener('input',render));
-['category','cityF','statusF','sort'].forEach(id=>$('#'+id).addEventListener('change',()=>{if(id==='category'){activeGroup='';drawChips()}render()}));
+$('#sort').addEventListener('change',render);
+['category','cityF','statusF'].forEach(id=>{const d=$('#'+id);
+ d.addEventListener('change',()=>{if(id==='category'){activeGroup='';drawChips()}msLabel(id);render()});
+ d.querySelector('.ms-clear').onclick=()=>{clearMs(id);render()}});
+document.addEventListener('click',e=>document.querySelectorAll('.ms[open]').forEach(d=>{if(!d.contains(e.target))d.open=false}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.ms[open]').forEach(d=>d.open=false)});
 document.addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();$('#search').focus()}});
 
 /* ---------- theme ---------- */
