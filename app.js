@@ -270,36 +270,74 @@ const NAME_KEY='career-tracker-user-name';
 function showHello(){const n=LS.get(NAME_KEY),h=$('#hello');if(!n){h.hidden=true;return}
  h.hidden=false;h.textContent='Welcome back, '+n;
  const add=(text,fn,cls)=>{const b=document.createElement('button');b.type='button';b.textContent=text;if(cls)b.className=cls;b.onclick=fn;h.appendChild(b)};
- if(Sync.user()){const s=document.createElement('span');s.id='syncState';s.className='syncstate';s.textContent=Sync.label();h.appendChild(s);add('Sign out',signOut)}
- else{add('Change name',()=>askName('rename'));if(Sync.on)add('Sync my devices',()=>askName())}
- add('Delete account',deleteAccount,'danger')}
-function wipeLocal(){[STORE,NAME_KEY].forEach(LS.del);notes={};showHello();stats();render();askName()}
-async function signOut(){if(!confirm('Sign out on this device?\n\nYour notes stay in your account. Sign in again with your name and PIN to get them back.'))return;
+ if(Sync.user()){const s=document.createElement('span');s.id='syncState';s.className='syncstate';s.textContent=Sync.label();h.appendChild(s);add('Account',()=>card('account'))}
+ else{add('Change name',()=>card('rename'));if(Sync.on)add('Sync my devices',()=>card('create'));add('Delete account',deleteAccount,'danger')}}
+const firstCard=()=>card(Sync.on?'create':'local');
+function wipeLocal(){[STORE,NAME_KEY].forEach(LS.del);notes={};showHello();stats();render();firstCard()}
+async function signOut(){if(!confirm('Sign out on this device?\n\nYour notes stay in your account. Sign in again with your username and PIN to get them back.'))return;
  if(await Sync.signOut()){wipeLocal();toast('Signed out')}}
 async function deleteAccount(){const synced=Sync.user();
  if(!confirm(synced?'Delete your account?\n\nThis permanently erases your name, stars, statuses and comments from this device AND from your synced account on every device. Download a backup first if you may want them back.':'Delete your account?\n\nThis permanently erases your name, stars, statuses and comments from this browser. Download a backup first if you may want them back.'))return;
  if(!await Sync.removeAccount()){toast('Could not reach the server — nothing was deleted');return}
  LS.del('company-theme');setTheme('dark');LS.del('company-theme');wipeLocal();toast('Your account and notes were deleted')}
-/* mode 'rename' = just change the local name; otherwise offer name + PIN when sync is set up */
-function askName(mode){const w=$('#welcome'),sync=Sync.on&&mode!=='rename',pin=$('#welcomePin');
- $('#welcomeName').value=LS.get(NAME_KEY)||'';pin.value='';pin.hidden=!sync;$('#welcomeSignIn').hidden=!sync;$('#welcomeLocal').hidden=!sync;$('#welcomeErr').hidden=true;
- $('#welcomeMsg').textContent=sync?'Choose a name and a 6-digit PIN. Enter the same two on any phone or computer to open your notes there.':'Write your name to get started.';
- $('#welcomeGo').textContent=sync?'Create account':'Continue';$('#welcomeLocal').textContent=LS.get(NAME_KEY)?'Not now':'Use on this device only, without sync';
- w.hidden=false;setTimeout(()=>$('#welcomeName').focus(),50)}
+
+/* The welcome card doubles as the account dialog. Each mode lists its title, text,
+   visible fields (Name / User / Code / Pin), main button and the extra buttons under it. */
+let cardMode='',shownCode='';
+const closeCard=()=>{$('#welcome').hidden=true};
+const CARDS={
+ local:{title:'Welcome 👋',msg:'Write your name to get started.',f:['Name'],go:'Continue',links:has=>[has&&['Not now',closeCard,'linkish']]},
+ create:{title:'Welcome 👋',msg:'Create an account to open your notes on any phone or computer. Your name is what the page calls you; your username and PIN are what you sign in with.',f:['Name','User','Pin'],go:'Create account',
+  links:has=>[['I already have an account — Sign in',()=>card('signin',1)],[has?'Not now':'Use on this device only, without an account',localOnly,'linkish']]},
+ signin:{title:'Sign in',msg:'Enter your username and PIN.',f:['User','Pin'],go:'Sign in',
+  links:()=>[['Forgot your PIN?',()=>card('reset',1),'linkish'],['Create a new account',()=>card('create',1),'linkish']]},
+ reset:{title:'Reset your PIN',msg:'Enter your username, the recovery code you saved when you created the account, and a new PIN. Other devices will be signed out.',f:['User','Code','Pin'],newPin:1,go:'Reset PIN',
+  links:()=>[['Back to sign in',()=>card('signin',1),'linkish']]},
+ rename:{title:'Change name',msg:()=>Sync.user()?'This is the name the page calls you. Your username stays the same.':'Write the name the page should call you.',f:['Name'],go:'Save',links:()=>[['Cancel',closeCard,'linkish']]},
+ pin:{title:'Change PIN',msg:'Choose a new PIN of 6 to 8 digits. Other devices that are already signed in stay signed in.',f:['Pin'],newPin:1,go:'Save new PIN',links:()=>[['Cancel',closeCard,'linkish']]},
+ account:{title:'Your account',msg:()=>'Signed in as @'+Sync.user()+'. Use this username and your PIN to sign in on another device.',f:[],
+  links:()=>[['Change name',()=>card('rename')],['Change PIN',()=>card('pin')],['Get a new recovery code',newCode],['Sign out',signOut],['Delete account',deleteAccount,'danger'],['Close',closeCard,'linkish']]},
+ code:{title:'Save your recovery code',msg:'If you forget your PIN, this code is the only way to set a new one. Write it down or take a screenshot now — it will not be shown again.',f:[],go:'I saved it',links:()=>[['Copy code',copyCode]]}};
+/* keep=1 keeps what was typed when hopping between create / sign in / reset */
+function card(mode,keep){const c=CARDS[mode],has=!!LS.get(NAME_KEY);cardMode=mode;
+ $('#welcomeTitle').textContent=c.title;$('#welcomeMsg').textContent=typeof c.msg==='function'?c.msg():c.msg;
+ for(const k of['Name','User','Code','Pin']){const el=$('#welcome'+k);el.hidden=!c.f.includes(k);if(!keep||k==='Pin'||k==='Code')el.value=''}
+ if(!keep)$('#welcomeName').value=LS.get(NAME_KEY)||'';
+ $('#welcomePin').placeholder=c.newPin?'New 6-digit PIN':'6-digit PIN';
+ const sc=$('#welcomeShowCode');sc.hidden=mode!=='code';sc.textContent=shownCode;
+ $('#welcomeErr').hidden=true;const go=$('#welcomeGo');go.hidden=!c.go;go.textContent=c.go||'';
+ const box=$('#welcomeLinks');box.textContent='';
+ for(const l of c.links(has)){if(!l)continue;const b=document.createElement('button');b.type='button';b.className='btn '+(l[2]||'');b.textContent=l[0];b.onclick=l[1];box.appendChild(b)}
+ $('#welcomeRestore').hidden=has||!(mode==='local'||mode==='create');
+ $('#welcome').hidden=false;const first=c.f.map(k=>$('#welcome'+k)).find(el=>!el.value);if(first)setTimeout(()=>first.focus(),50)}
+const cardErr=m=>{const e=$('#welcomeErr');e.textContent=m;e.hidden=false};
 const asciiDigits=s=>s.replace(/[\u0660-\u0669\u06F0-\u06F9]/g,d=>d.charCodeAt(0)&15);
-async function enter(how){const f=$('#welcomeForm'),n=$('#welcomeName').value.trim().replace(/\s+/g,' '),pin=asciiDigits($('#welcomePin').value.trim());
- const err=m=>{const e=$('#welcomeErr');e.textContent=m;e.hidden=false};
- const done=(name,msg)=>{LS.set(NAME_KEY,name);$('#welcome').hidden=true;showHello();toast(msg)};
- if(!n){if(how==='local'&&LS.get(NAME_KEY)){$('#welcome').hidden=true;return}return err('Write your name first.')}
- if(how==='local'||$('#welcomePin').hidden)return done(n,'Welcome, '+n+'!');
- if(!/^\d{6,8}$/.test(pin))return err('The PIN must be 6 to 8 digits.');
+const typedName=()=>$('#welcomeName').value.trim().replace(/\s+/g,' ');
+function setName(n,msg){LS.set(NAME_KEY,n);showHello();toast(msg)}
+function localOnly(){const n=typedName();if(LS.get(NAME_KEY))return closeCard();if(!n)return cardErr('Write your name first.');setName(n,'Welcome, '+n+'!');closeCard()}
+function copyCode(){const no=()=>toast('Could not copy — write it down instead');try{navigator.clipboard.writeText(shownCode).then(()=>toast('Code copied'),no)}catch{no()}}
+async function newCode(){if(!confirm('Make a new recovery code?\n\nYour old code will stop working.'))return;
+ const r=await Sync.newCode();if(!r.ok){toast(r.msg);if(!Sync.user())closeCard();return}shownCode=r.recovery;card('code')}
+async function submitCard(){const f=$('#welcomeForm'),c=CARDS[cardMode],need=k=>c.f.includes(k),v=k=>$('#welcome'+k).value.trim();
+ const name=typedName(),username=v('User').toLowerCase().replace(/^@/,''),pin=asciiDigits(v('Pin')),code=v('Code');
+ if(cardMode==='code')return closeCard();
+ if(need('Name')&&!name)return cardErr('Write your name first.');
+ if(cardMode==='local'||cardMode==='rename'&&!Sync.user()){setName(name,'Welcome, '+name+'!');return closeCard()}
+ if(need('User')&&!username)return cardErr('Write your username.');
+ if(cardMode==='create'&&!/^[a-z0-9._-]{3,20}$/.test(username))return cardErr('A username is 3–20 English letters or numbers (dots, dashes and underscores are fine), with no spaces.');
+ if(need('Code')&&!code)return cardErr('Write your recovery code.');
+ if(need('Pin')&&!/^\d{6,8}$/.test(pin))return cardErr('The PIN must be 6 to 8 digits.');
  if(f.dataset.busy)return;f.dataset.busy=1;$('#welcomeErr').hidden=true;
- const r=await Sync.enter(how,n,pin);delete f.dataset.busy;
- if(!r.ok)return err(r.msg);done(r.name,r.msg)}
-$('#welcomeForm').onsubmit=e=>{e.preventDefault();enter('signup')};
-$('#welcomeSignIn').onclick=()=>enter('login');
-$('#welcomeLocal').onclick=()=>enter('local');
-showHello();if(!LS.get(NAME_KEY))askName();
+ let r;
+ if(cardMode==='rename'){r=await Sync.rename(name);if(r.ok)r.msg='Name changed'}
+ else if(cardMode==='pin'){r=await Sync.changePin(pin);if(r.ok)r.msg='PIN changed'}
+ else r=await Sync.enter({create:'signup',signin:'login',reset:'reset'}[cardMode],{username,name,pin,code});
+ delete f.dataset.busy;
+ if(!r.ok){if(!Sync.user()&&(cardMode==='rename'||cardMode==='pin')){closeCard();return toast(r.msg)}return cardErr(r.msg)}
+ if(r.name)LS.set(NAME_KEY,r.name);showHello();toast(r.msg);
+ if(r.recovery){shownCode=r.recovery;card('code')}else closeCard()}
+$('#welcomeForm').onsubmit=e=>{e.preventDefault();submitCard()};
+showHello();if(!LS.get(NAME_KEY))firstCard();
 Sync.init();
 
 drawChips();stats();render();

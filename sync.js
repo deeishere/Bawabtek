@@ -1,4 +1,4 @@
-/* ---------- name + PIN sync (Supabase) ----------
+/* ---------- username + PIN sync (Supabase) ----------
    Fill in the two values below to turn sync on (see SYNC_SETUP.md).
    Both are meant to be public: the database only answers through the
    PIN-checked functions in supabase/setup.sql.
@@ -10,7 +10,7 @@ const SYNC_KEY='sb_publishable_WEWhrRApGZJdxQpUYFnHQg_OHsimCgb';   // the projec
    toast, showHello…) is only touched inside functions, after app.js has run. */
 const Sync=(()=>{
  const KEY='career-tracker-sync',on=!!(SYNC_URL&&SYNC_KEY);
- let st=null;                      // {name,token,version,dirty} while signed in
+ let st=null;                      // {user,name,token,version,dirty} while signed in
  try{st=on?JSON.parse(localStorage.getItem(KEY)):null}catch{}
  let busy=false,edits=0,pushT=0,retryT=0,stale=false,lastPull=0,state='ok';
  const keep=()=>{st?LS.set(KEY,JSON.stringify(st)):LS.del(KEY)};
@@ -57,35 +57,54 @@ const Sync=(()=>{
    const r=await rpc('sync_pull',{p_token:st.token,p_version:st.version});
    if(!st){}
    else if(!r.ok){if(r.error==='signed_out')lost()}
-   else{if(r.data){st.version=r.version;takeRemote(r.data);keep()}redraw();if(state==='offline')setState('ok')}
+   else{if(r.username&&(r.username!==st.user||r.name!==st.name)){st.user=r.username;st.name=r.name;keep();LS.set(NAME_KEY,r.name);showHello()}
+    if(r.data){st.version=r.version;takeRemote(r.data);keep()}redraw();if(state==='offline')setState('ok')}
   }catch{later()}
   busy=false;if(st&&st.dirty)schedule(300)}
 
- const MSG={name_taken:'That name already has an account. If it is yours, tap “Sign in”; otherwise pick a different name.',
-  not_found:'No account with that name yet. Tap “Create account” to make one.',
+ const MSG={username_taken:'That username is taken. Pick another one — or tap “Sign in” if the account is yours.',
+  not_found:'No account with that username.',
+  bad_username:'A username is 3–20 English letters or numbers (dots, dashes and underscores are fine), with no spaces.',
   bad_pin:'The PIN must be 6 to 8 digits.',bad_name:'Write a name of up to 40 letters.',
+  no_code:'This account has no recovery code yet. On a device that is still signed in, open Account → Change PIN.',
+  signed_out:'This device is no longer signed in. Sign in again first.',
   too_big:'Your notes are too large to sync.',bad_data:'Your notes could not be read.'};
+ const NET='Could not reach the server. Check your connection and try again.';
  const count=n=>{const c=Object.keys(n).length;return c+' '+(c===1?'company':'companies')};
+ function why(r){
+  if(r.error==='wrong_pin'||r.error==='wrong_code')return `Wrong ${r.error==='wrong_pin'?'PIN':'recovery code'}. ${r.left} ${r.left===1?'try':'tries'} left before a 15-minute lock.`;
+  if(r.error==='locked')return `Too many wrong tries. Try again in ${r.minutes} ${r.minutes===1?'minute':'minutes'}.`;
+  return MSG[r.error]||'Something went wrong. Please try again.'}
 
- /* how: 'signup' | 'login' → {ok,name,msg} */
- async function enter(how,name,pin){
+ /* how: 'signup' {username,name,pin} | 'login' {username,pin} | 'reset' {username,code,pin}
+    → {ok,name,msg,recovery?}  (recovery = a new recovery code to show once) */
+ async function enter(how,f){
   if(!on)return{ok:false,msg:'Sync is not set up yet.'};
-  let r;try{r=await rpc(how==='signup'?'sync_signup':'sync_login',how==='signup'?{p_name:name,p_pin:pin,p_data:{notes}}:{p_name:name,p_pin:pin})}
-  catch{return{ok:false,msg:'Could not reach the server. Check your connection and try again.'}}
-  if(!r.ok){
-   if(r.error==='wrong_pin')return{ok:false,msg:`Wrong PIN. ${r.left} ${r.left===1?'try':'tries'} left before a 15-minute lock.`};
-   if(r.error==='locked')return{ok:false,msg:`Too many wrong PINs. Try again in ${r.minutes} ${r.minutes===1?'minute':'minutes'}.`};
-   return{ok:false,msg:MSG[r.error]||'Something went wrong. Please try again.'}}
-  st={name:r.name,token:r.token,version:r.version,dirty:false};edits++;
+  const call={signup:['sync_signup',{p_username:f.username,p_name:f.name,p_pin:f.pin,p_data:{notes}}],
+   login:['sync_login',{p_username:f.username,p_pin:f.pin}],
+   reset:['sync_reset_pin',{p_username:f.username,p_code:f.code,p_pin:f.pin}]}[how];
+  let r;try{r=await rpc(...call)}catch{return{ok:false,msg:NET}}
+  if(!r.ok)return{ok:false,msg:why(r)};
+  st={user:r.username,name:r.name,token:r.token,version:r.version,dirty:false};
   let msg='Account created — your notes now sync';
-  if(how==='login'){
+  if(how!=='signup'){
    const remote=remoteNotes(r.data),local=Object.keys(notes).length;
    const add=local&&!same(notes,remote)&&confirm(`This device already has notes for ${count(notes)}.\n\nOK — add them to your account\nCancel — discard them and load only your account's notes`);
    const next=add?merge(notes,remote):remote;
    if(!same(next,remote))st.dirty=true;
-   show(next);msg=`Signed in — notes for ${count(next)} loaded`}
+   show(next);msg=(how==='reset'?'PIN changed':'Signed in')+` — notes for ${count(next)} loaded`}
   keep();setState('ok');if(st.dirty)schedule(0);
-  return{ok:true,name:r.name,msg}}
+  return{ok:true,name:r.name,msg,recovery:r.recovery}}
+
+ /* small signed-in actions → {ok,msg?,…} */
+ async function act(fn,extra){
+  if(!st)return{ok:false,msg:MSG.signed_out};
+  let r;try{r=await rpc(fn,{p_token:st.token,...extra})}catch{return{ok:false,msg:NET}}
+  if(!r.ok){if(r.error==='signed_out')lost();return{ok:false,msg:why(r)}}
+  return r}
+ const changePin=pin=>act('sync_change_pin',{p_pin:pin});
+ const newCode=()=>act('sync_new_recovery');
+ async function rename(name){const r=await act('sync_rename',{p_name:name});if(r.ok&&st){st.name=r.name;keep()}return r}
 
  async function flush(){clearTimeout(pushT);for(let i=0;i<3&&st&&st.dirty;i++){if(busy)await new Promise(r=>setTimeout(r,400));else await push()}return !st||!st.dirty}
 
@@ -111,4 +130,4 @@ const Sync=(()=>{
   addEventListener('online',()=>pull(true));
   pull(true)}
 
- return{on,init,changed,enter,signOut,removeAccount,user:()=>st&&st.name,label}})();
+ return{on,init,changed,enter,signOut,removeAccount,changePin,newCode,rename,user:()=>st&&(st.user||st.name),label}})();

@@ -245,12 +245,14 @@ main{padding:16px 24px 50px}
 @keyframes wIn{from{opacity:0;transform:translateY(12px) scale(.98)}}
 .wcard .mark{margin:0 auto 12px;width:76px;height:76px}
 .wcard h2{margin:6px 0 4px;font-size:24px;letter-spacing:-.02em}
-.wcard p{margin:0 0 18px;color:var(--muted)}
+.wcard p{margin:0 0 8px;color:var(--muted)}
 .wcard input{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:11px;background:var(--panel2);font-size:15px;text-align:center;outline:none}
 .wcard input:focus{border-color:var(--accent2)}
-.wcard input+input{margin-top:10px}
-.wcard input[hidden],.wcard .btn[hidden]{display:none}
-.wcard form[data-busy] .btn,.wcard[data-busy] .btn{opacity:.55;pointer-events:none}
+.wcard input{margin-top:10px}
+.wcard [hidden]{display:none}
+.wcard[data-busy] .btn{opacity:.55;pointer-events:none}
+.wcard .btn.danger{color:#e5484d}
+.wcode{margin-top:6px;padding:14px 10px;border:1px dashed var(--line);border-radius:11px;background:var(--panel2);font:700 20px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;user-select:all}
 .werr{margin-top:10px;color:#e5484d;font-size:13px;line-height:1.4}
 .syncstate{padding-left:8px;color:var(--green);font-size:12px;font-weight:600}
 .syncstate[data-s=saving]{color:var(--faint)}
