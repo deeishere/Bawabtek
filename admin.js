@@ -1,7 +1,7 @@
 /* Bawabtek admin — company manager.
    Reads lines 1, 3 and 4 of app.js (companies, LOGOS, DARK_LOGOS) and keeps edits as a draft in
-   this browser. Publish writes the new app.js to GitHub (GitHub Pages then redeploys);
-   Download is the manual fallback. */
+   this browser. Publish writes the new app.js to GitHub (GitHub Pages then redeploys), together
+   with companies.json, the public copy of the list; Download is the manual fallback. */
 // Password: set with `python3 set_admin_password.py` (stores only a salted PBKDF2 hash, never the password).
 const ADMIN_PASS={"salt": "baca58dd8c613bbfc0dddb52072c7fde", "hash": "a1183126535847cf02ecd451ae81a4df24e345ee69808b0e5722039b2e2d319a", "iter": 200000};
 const $=s=>document.querySelector(s);
@@ -312,6 +312,25 @@ function buildAppJs(){
  lines[3]='const DARK_LOGOS='+ser(dark)+';';
  return lines.join('\n');
 }
+/* companies.json is the public copy of the list for programs that read the site without running
+   its script (AI agents, scrapers). It always goes out together with app.js.
+   The layout must stay identical to build() in make_companies_json.py. */
+const JSON_ABOUT={name:'Bawabtek — Saudi Company Career Tracker',url:'https://bawabtek.doaa.engineer/',about:'Saudi companies with links to their careers pages and graduate programs. Public and read-only; no sign-in is needed. This is the same list the website shows.'};
+const JSON_FIELDS={
+ name:'Company name. A former or local name may follow in brackets.',
+ category:'Sector or parent group.',
+ domain:'Main website domain. The website is https://<domain> unless "site" is given.',
+ city:'City of the Saudi office. Left out when not known.',
+ site:'Website address, given only when it is not https://<domain>.',
+ careers:'Careers page. Left out when no real careers page was found.',
+ gdp:'Graduate program page. Left out when no graduate program was found.',
+ gdpName:'Name of that graduate program. Present whenever "gdp" is.',
+ linkedin:'Company page on LinkedIn. Left out when not recorded.'};
+const today=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())};
+function buildCompaniesJson(list=companies,updated=today()){
+ const top=JSON.stringify({...JSON_ABOUT,updated,count:list.length,fields:JSON_FIELDS},null,1).slice(0,-2); // drop the closing "\n}"
+ return top+',\n "companies": [\n'+list.map(c=>'  '+ser(c)).join(',\n')+'\n ]\n}\n';
+}
 function commitMessage(d){
  const parts=[d.added.length&&'add '+d.added.join(', '),d.edited.length&&'edit '+d.edited.join(', '),!d.added.length&&!d.edited.length&&d.uploads.length&&'upload '+d.uploads.map(p=>p.replace('logos/','')).join(', '),d.removed.length&&'remove '+d.removed.join(', '),d.logosChanged&&!d.added.length&&!d.edited.length&&!d.removed.length&&'update logo map'].filter(Boolean);
  let title='Admin: '+parts.join('; ');if(title.length>72)title=`Admin: ${d.added.length} added, ${d.edited.length} edited, ${d.removed.length} removed`;
@@ -323,7 +342,7 @@ async function publish(){
  const d=diff();if(!d.total)return;
  const btn=$('#pubBtn');btn.disabled=true;btn.textContent='Publishing…';
  try{
-  // Everything goes out as ONE commit (app.js + any uploaded logos), via the Git data API.
+  // Everything goes out as ONE commit (app.js + companies.json + any uploaded logos), via the Git data API.
   const head=(await ghApi(`git/ref/heads/${encodeURIComponent(gh.branch)}`)).object.sha;
   const base=(await ghApi(`git/commits/${head}`)).tree.sha;
   const remote=b64dec((await ghApi(`contents/app.js?ref=${head}`)).content),rp=parse(remote);
@@ -331,7 +350,7 @@ async function publish(){
   const lines=[...rp.lines];
   lines[0]='const companies = '+ser(companies)+';';lines[2]='const LOGOS='+ser(logos)+';';lines[3]='const DARK_LOGOS='+ser(dark)+';';
   const text=lines.join('\n');
-  const files=[['app.js',b64enc(text)],...Object.entries(pending).map(([p,f])=>[p,f.b64])];
+  const files=[['app.js',b64enc(text)],['companies.json',b64enc(buildCompaniesJson())],...Object.entries(pending).map(([p,f])=>[p,f.b64])];
   const tree=[];
   for(const[path,content]of files){
    btn.textContent=`Uploading ${tree.length+1}/${files.length}…`;
@@ -400,9 +419,10 @@ $('#ghCancel').onclick=()=>$('#ghDlg').close();
 $('#ghOff').onclick=()=>{if(!confirm('Forget the GitHub token on this device?'))return;gh={...gh,token:''};LS.set(GH_KEY,JSON.stringify(gh));$('#ghDlg').close();toast('GitHub disconnected');load()};
 $('#dlBtn').onclick=()=>{
  download('app.js',buildAppJs(),'text/javascript');
+ setTimeout(()=>download('companies.json',buildCompaniesJson(),'application/json'),300);
  const ups=Object.entries(pending);
- ups.forEach(([p,f],i)=>setTimeout(()=>download(p.split('/').pop(),Uint8Array.from(atob(f.b64),c=>c.charCodeAt(0)),f.type),300*(i+1)));
- toast(ups.length?`app.js and ${ups.length} logo file(s) downloaded: put the logos in logos/`:'app.js downloaded — replace the one in the project folder');
+ ups.forEach(([p,f],i)=>setTimeout(()=>download(p.split('/').pop(),Uint8Array.from(atob(f.b64),c=>c.charCodeAt(0)),f.type),300*(i+2)));
+ toast(ups.length?`app.js, companies.json and ${ups.length} logo file(s) downloaded: put the logos in logos/`:'app.js and companies.json downloaded — replace the ones in the project folder');
 };
 form().elements.logoFile.addEventListener('change',e=>pickLogo(e.target.files[0]));
 $('#discardBtn').onclick=()=>{if(confirm('Throw away every change in this draft?')){reset();refresh();toast('Draft discarded')}};

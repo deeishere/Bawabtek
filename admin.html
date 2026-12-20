@@ -125,7 +125,7 @@ dialog::backdrop{background:#0008;backdrop-filter:blur(4px)}
  <div class="changes" id="changes" hidden>
   <div class="grow"><div id="chgText"></div><details><summary>Show changes</summary><ul id="chgList"></ul></details></div>
   <button class="btn" id="discardBtn" type="button">Discard draft</button>
-  <button class="btn" id="dlBtn" type="button" title="Download the new app.js to upload by hand"><svg><use href="#i-dl"/></svg>Download</button>
+  <button class="btn" id="dlBtn" type="button" title="Download the new app.js and companies.json to upload by hand"><svg><use href="#i-dl"/></svg>Download</button>
   <button class="btn primary" id="pubBtn" type="button">Publish to site</button>
  </div>
 
@@ -188,7 +188,7 @@ dialog::backdrop{background:#0008;backdrop-filter:blur(4px)}
 </form></dialog>
 <dialog id="ghDlg"><form id="ghForm" class="ghForm">
  <h3>Publish to GitHub</h3>
- <p class="muted small" style="margin:0">Publish saves the new <span class="mono">app.js</span> to your repository, and GitHub Pages updates the live site in about a minute. The token is kept only in this browser.</p>
+ <p class="muted small" style="margin:0">Publish saves the new <span class="mono">app.js</span> and <span class="mono">companies.json</span> to your repository, and GitHub Pages updates the live site in about a minute. The token is kept only in this browser.</p>
  <label>GitHub token<input type="password" name="token" autocomplete="off" spellcheck="false" placeholder="github_pat_…" required></label>
  <details class="small"><summary>How to make a token</summary><ol>
   <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → Fine-grained tokens → Generate new token</a>, signed in as the repo owner.</li>
@@ -208,5 +208,5 @@ dialog::backdrop{background:#0008;backdrop-filter:blur(4px)}
 </form></dialog>
 <datalist id="catList"></datalist><datalist id="cityList"></datalist>
 <div class="toast" id="toast"></div>
-<script src="admin.js?v=6"></script>
+<script src="admin.js?v=7"></script>
 </body></html>

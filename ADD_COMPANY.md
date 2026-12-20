@@ -100,6 +100,7 @@ Trust the company's own site over third-party pages. The app already shows these
 
 ## Final check
 
+- [ ] If you edited `app.js` by hand, run `python3 make_companies_json.py`. It rewrites `companies.json`, the public copy of the list that AI agents and other programs read. The admin console does this for you when it publishes.
 - [ ] `app.js` still loads: open the page, nothing in the console is red, and the count went up by one.
 - [ ] Search the company name: the card appears with the right logo, category and city.
 - [ ] The website, careers, GDP and LinkedIn buttons open the right pages.

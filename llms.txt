@@ -1,0 +1,15 @@
+# Bawabtek — Saudi Company Career Tracker
+
+> A list of Saudi companies with links to their careers pages and graduate programs. The website builds the list in the browser with JavaScript, so a plain fetch of the page shows no companies. Read the JSON file below instead.
+
+## Data
+
+- [companies.json](https://bawabtek.doaa.engineer/companies.json): the full company list as JSON. Public and read-only, no sign-in or API key.
+
+## How to read companies.json
+
+- `companies` is the array of companies. `count` is how many there are, and `updated` is the date the list was last published.
+- `fields` explains every field a company can have.
+- Optional fields are left out when unknown, not set to null. A company with no `careers` has no known careers page; one with no `gdp` has no known graduate program.
+- A company's website is `https://<domain>` unless it has a `site` field.
+- Signing in on the website is optional. It only syncs a visitor's private notes and is never needed to read the list.
