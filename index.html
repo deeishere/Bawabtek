@@ -16,7 +16,7 @@
 <meta property="og:image:alt" content="Bawabtek logo — Saudi Company Career Tracker">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://bawabtek.doaa.engineer/og-image.png">
-<link rel="stylesheet" href="styles.css?v=111">
+<link rel="stylesheet" href="styles.css?v=112">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute">
@@ -85,10 +85,15 @@
 <div class="welcome" id="welcome" hidden><form class="wcard" id="welcomeForm">
  <div class="eyebrow">Saudi Company Career Tracker</div>
  <h2>Welcome 👋</h2>
- <p>Write your name to get started.</p>
- <input id="welcomeName" type="text" maxlength="40" placeholder="Your name" autocomplete="given-name" required>
- <button class="btn primary" type="submit">Continue</button>
+ <p id="welcomeMsg">Write your name to get started.</p>
+ <input id="welcomeName" type="text" maxlength="40" placeholder="Your name" autocomplete="given-name">
+ <input id="welcomePin" type="password" inputmode="numeric" maxlength="8" placeholder="6-digit PIN" autocomplete="off" aria-label="PIN" hidden>
+ <div class="werr" id="welcomeErr" role="alert" hidden></div>
+ <button class="btn primary" type="submit" id="welcomeGo">Continue</button>
+ <button class="btn" type="button" id="welcomeSignIn" hidden>I already have an account — Sign in</button>
+ <button class="btn linkish" type="button" id="welcomeLocal" hidden>Use on this device only, without sync</button>
  <button class="btn linkish" type="button" id="welcomeRestore">Have a backup? Restore it</button>
 </form></div>
-<script src="app.js?v=107"></script>
+<script src="sync.js?v=1"></script>
+<script src="app.js?v=108"></script>
 </body></html>

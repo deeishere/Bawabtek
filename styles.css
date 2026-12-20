@@ -248,6 +248,13 @@ main{padding:16px 24px 50px}
 .wcard p{margin:0 0 18px;color:var(--muted)}
 .wcard input{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:11px;background:var(--panel2);font-size:15px;text-align:center;outline:none}
 .wcard input:focus{border-color:var(--accent2)}
+.wcard input+input{margin-top:10px}
+.wcard input[hidden],.wcard .btn[hidden]{display:none}
+.wcard form[data-busy] .btn,.wcard[data-busy] .btn{opacity:.55;pointer-events:none}
+.werr{margin-top:10px;color:#e5484d;font-size:13px;line-height:1.4}
+.syncstate{padding-left:8px;color:var(--green);font-size:12px;font-weight:600}
+.syncstate[data-s=saving]{color:var(--faint)}
+.syncstate[data-s=offline]{color:var(--amber)}
 .wcard .btn{width:100%;justify-content:center;margin-top:12px;padding:11px}
 .hello{font-size:clamp(18px,2vw,22px);font-weight:700;letter-spacing:-.02em;margin:2px 0}
 .hello button{background:none;border:0;padding:0 0 0 6px;color:var(--faint);cursor:pointer;font-size:12px;font-weight:600}

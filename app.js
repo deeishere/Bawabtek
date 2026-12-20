@@ -32,11 +32,12 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'
 const hue=s=>{let h=0;for(const ch of s)h=(h*31+ch.charCodeAt(0))%360;return h};
 const initials=n=>n.replace(/\(.*?\)/g,'').split(/\s+/).filter(w=>/^[A-Za-z0-9]/.test(w)).slice(0,2).map(w=>w[0]).join('').toUpperCase()||n[0];
 
+function saveNotes(){LS.set(STORE,JSON.stringify(notes));Sync.changed()}
 let notes={};try{notes=JSON.parse(LS.get(STORE))||{}}catch{notes={}}
-if(notes["Emar The Economic City"]&&!notes["King Abdullah Economic City"]){notes["King Abdullah Economic City"]=notes["Emar The Economic City"];delete notes["Emar The Economic City"];LS.set(STORE,JSON.stringify(notes))}
-if(notes["Myser"]&&!notes["Moyasar"]){notes["Moyasar"]=notes["Myser"];delete notes["Myser"];LS.set(STORE,JSON.stringify(notes))}
+if(notes["Emar The Economic City"]&&!notes["King Abdullah Economic City"]){notes["King Abdullah Economic City"]=notes["Emar The Economic City"];delete notes["Emar The Economic City"];saveNotes()}
+if(notes["Myser"]&&!notes["Moyasar"]){notes["Moyasar"]=notes["Myser"];delete notes["Myser"];saveNotes()}
 const getN=n=>notes[n]||{};
-function setN(name,patch){const cur={...getN(name),...patch,updated:Date.now()};if(cur.roles&&!cur.roles.length)delete cur.roles;if(!cur.comment&&!cur.status&&!cur.star&&!cur.roles)delete notes[name];else notes[name]=cur;LS.set(STORE,JSON.stringify(notes));stats()}
+function setN(name,patch){const cur={...getN(name),...patch,updated:Date.now()};if(cur.roles&&!cur.roles.length)delete cur.roles;if(!cur.comment&&!cur.status&&!cur.star&&!cur.roles)delete notes[name];else notes[name]=cur;saveNotes();stats()}
 
 /* ---------- links ---------- */
 const g=q=>'https://www.google.com/search?q='+enc(q);
@@ -259,19 +260,46 @@ $('#backupBtn').onclick=()=>{const data={app:'bawabtek',version:2,saved:new Date
 $('#restoreBtn').onclick=$('#welcomeRestore').onclick=()=>$('#restoreFile').click();
 $('#restoreFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!data||typeof data!=='object'||Array.isArray(data))throw 0;
  const isV2=data.version>=2&&data.notes&&typeof data.notes==='object';const inc=isV2?data.notes:data;if(Array.isArray(inc))throw 0;
- notes={...notes,...inc};LS.set(STORE,JSON.stringify(notes));
- if(isV2&&data.name){LS.set(NAME_KEY,data.name);$('#welcome').hidden=true;showHello()}
+ notes={...notes,...inc};saveNotes();
+ if(isV2&&data.name&&!Sync.user()){LS.set(NAME_KEY,data.name);$('#welcome').hidden=true;showHello()}
  if(isV2&&(data.theme==='dark'||data.theme==='light'))setTheme(data.theme);
  stats();render();toast(isV2&&data.name?`Everything restored — welcome back, ${data.name}!`:'Notes restored')}catch{toast('That file is not a valid backup')}e.target.value=''};
 
 /* ---------- welcome / user name ---------- */
 const NAME_KEY='career-tracker-user-name';
 function showHello(){const n=LS.get(NAME_KEY),h=$('#hello');if(!n){h.hidden=true;return}
- h.hidden=false;h.textContent='Welcome back, '+n;const b=document.createElement('button');b.type='button';b.textContent='Change name';b.onclick=askName;h.appendChild(b);const d=document.createElement('button');d.type='button';d.className='danger';d.textContent='Delete account';d.onclick=deleteAccount;h.appendChild(d)}
-function deleteAccount(){if(!confirm('Delete your account?\n\nThis permanently erases your name, stars, statuses and comments from this browser. Download a backup first if you may want them back.'))return;
- [STORE,NAME_KEY,'company-theme'].forEach(LS.del);notes={};setTheme('dark');LS.del('company-theme');showHello();stats();render();askName();toast('Your account and notes were deleted')}
-function askName(){const w=$('#welcome');$('#welcomeName').value=LS.get(NAME_KEY)||'';w.hidden=false;setTimeout(()=>$('#welcomeName').focus(),50)}
-$('#welcomeForm').onsubmit=e=>{e.preventDefault();const n=$('#welcomeName').value.trim();if(!n)return;LS.set(NAME_KEY,n);$('#welcome').hidden=true;showHello();toast('Welcome, '+n+'!')};
+ h.hidden=false;h.textContent='Welcome back, '+n;
+ const add=(text,fn,cls)=>{const b=document.createElement('button');b.type='button';b.textContent=text;if(cls)b.className=cls;b.onclick=fn;h.appendChild(b)};
+ if(Sync.user()){const s=document.createElement('span');s.id='syncState';s.className='syncstate';s.textContent=Sync.label();h.appendChild(s);add('Sign out',signOut)}
+ else{add('Change name',()=>askName('rename'));if(Sync.on)add('Sync my devices',()=>askName())}
+ add('Delete account',deleteAccount,'danger')}
+function wipeLocal(){[STORE,NAME_KEY].forEach(LS.del);notes={};showHello();stats();render();askName()}
+async function signOut(){if(!confirm('Sign out on this device?\n\nYour notes stay in your account. Sign in again with your name and PIN to get them back.'))return;
+ if(await Sync.signOut()){wipeLocal();toast('Signed out')}}
+async function deleteAccount(){const synced=Sync.user();
+ if(!confirm(synced?'Delete your account?\n\nThis permanently erases your name, stars, statuses and comments from this device AND from your synced account on every device. Download a backup first if you may want them back.':'Delete your account?\n\nThis permanently erases your name, stars, statuses and comments from this browser. Download a backup first if you may want them back.'))return;
+ if(!await Sync.removeAccount()){toast('Could not reach the server — nothing was deleted');return}
+ LS.del('company-theme');setTheme('dark');LS.del('company-theme');wipeLocal();toast('Your account and notes were deleted')}
+/* mode 'rename' = just change the local name; otherwise offer name + PIN when sync is set up */
+function askName(mode){const w=$('#welcome'),sync=Sync.on&&mode!=='rename',pin=$('#welcomePin');
+ $('#welcomeName').value=LS.get(NAME_KEY)||'';pin.value='';pin.hidden=!sync;$('#welcomeSignIn').hidden=!sync;$('#welcomeLocal').hidden=!sync;$('#welcomeErr').hidden=true;
+ $('#welcomeMsg').textContent=sync?'Choose a name and a 6-digit PIN. Enter the same two on any phone or computer to open your notes there.':'Write your name to get started.';
+ $('#welcomeGo').textContent=sync?'Create account':'Continue';$('#welcomeLocal').textContent=LS.get(NAME_KEY)?'Not now':'Use on this device only, without sync';
+ w.hidden=false;setTimeout(()=>$('#welcomeName').focus(),50)}
+const asciiDigits=s=>s.replace(/[\u0660-\u0669\u06F0-\u06F9]/g,d=>d.charCodeAt(0)&15);
+async function enter(how){const f=$('#welcomeForm'),n=$('#welcomeName').value.trim().replace(/\s+/g,' '),pin=asciiDigits($('#welcomePin').value.trim());
+ const err=m=>{const e=$('#welcomeErr');e.textContent=m;e.hidden=false};
+ const done=(name,msg)=>{LS.set(NAME_KEY,name);$('#welcome').hidden=true;showHello();toast(msg)};
+ if(!n){if(how==='local'&&LS.get(NAME_KEY)){$('#welcome').hidden=true;return}return err('Write your name first.')}
+ if(how==='local'||$('#welcomePin').hidden)return done(n,'Welcome, '+n+'!');
+ if(!/^\d{6,8}$/.test(pin))return err('The PIN must be 6 to 8 digits.');
+ if(f.dataset.busy)return;f.dataset.busy=1;$('#welcomeErr').hidden=true;
+ const r=await Sync.enter(how,n,pin);delete f.dataset.busy;
+ if(!r.ok)return err(r.msg);done(r.name,r.msg)}
+$('#welcomeForm').onsubmit=e=>{e.preventDefault();enter('signup')};
+$('#welcomeSignIn').onclick=()=>enter('login');
+$('#welcomeLocal').onclick=()=>enter('local');
 showHello();if(!LS.get(NAME_KEY))askName();
+Sync.init();
 
 drawChips();stats();render();
