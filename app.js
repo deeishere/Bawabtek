@@ -291,7 +291,7 @@ let cardMode='',shownCode='';
 const closeCard=()=>{$('#welcome').hidden=true};
 const CARDS={
  local:{title:'Welcome 👋',msg:'Write your name to get started.',f:['Name'],go:'Continue',links:has=>[[has?'Not now':'Skip for now',localOnly,'linkish']]},
- create:{title:'Welcome 👋',msg:'Create an account to open your notes on any phone or computer. Your name is what the page calls you; your username and PIN are what you sign in with.',f:['Name','User','Pin'],go:'Create account',
+ create:{title:'Welcome 👋',msg:'No need to sign in if you don\'t want to. An account just lets you open your notes on any phone or computer: your name is what the page calls you, and your username and PIN are what you sign in with.',f:['Name','User','Pin'],go:'Create account',
   links:has=>[['I already have an account — Sign in',()=>card('signin',1)],has?['Not now',localOnly,'linkish']:['Continue without an account',localOnly]]},
  signin:{title:'Sign in',msg:'Enter your username and PIN.',f:['User','Pin'],go:'Sign in',
   links:()=>[['Forgot your PIN?',()=>card('reset',1),'linkish'],['Create a new account',()=>card('create',1),'linkish'],['Not now',localOnly,'linkish']]},
