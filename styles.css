@@ -236,7 +236,7 @@ main{padding:16px 24px 50px}
 .saved{bottom:-13px}
 @media(max-width:1000px){.stats{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:1000px){.toolbar{grid-template-columns:1fr 1fr}.toolbar .field{grid-column:1/-1}}
-@media(max-width:700px){.wrap,main{padding-left:14px;padding-right:14px}.top{align-items:flex-start;flex-direction:column}.toolbar{grid-template-columns:1fr}.actions{width:100%}.actions .btn{flex:1;justify-content:center}}
+@media(max-width:700px){.wrap,main{padding-left:14px;padding-right:14px}.top{align-items:flex-start;flex-direction:column}.toolbar{grid-template-columns:1fr}.actions{width:100%}.actions .btn{flex:1;justify-content:center}.chips{flex-wrap:nowrap;overflow-x:auto;margin-left:-14px;margin-right:-14px;padding:0 14px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-padding:0 14px}.chips::-webkit-scrollbar{display:none}.chip{flex:none;white-space:nowrap}}
 @media print{header .actions,.toolbar,.chips,.note{display:none}.table-wrap{max-height:none;overflow:visible;box-shadow:none}}
 /* welcome / name gate */
 .welcome{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(14px)}
