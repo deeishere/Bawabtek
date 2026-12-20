@@ -36,7 +36,7 @@ let notes={};try{notes=JSON.parse(LS.get(STORE))||{}}catch{notes={}}
 if(notes["Emar The Economic City"]&&!notes["King Abdullah Economic City"]){notes["King Abdullah Economic City"]=notes["Emar The Economic City"];delete notes["Emar The Economic City"];LS.set(STORE,JSON.stringify(notes))}
 if(notes["Myser"]&&!notes["Moyasar"]){notes["Moyasar"]=notes["Myser"];delete notes["Myser"];LS.set(STORE,JSON.stringify(notes))}
 const getN=n=>notes[n]||{};
-function setN(name,patch){const cur={...getN(name),...patch,updated:Date.now()};if(!cur.comment&&!cur.status&&!cur.star)delete notes[name];else notes[name]=cur;LS.set(STORE,JSON.stringify(notes));stats()}
+function setN(name,patch){const cur={...getN(name),...patch,updated:Date.now()};if(cur.roles&&!cur.roles.length)delete cur.roles;if(!cur.comment&&!cur.status&&!cur.star&&!cur.roles)delete notes[name];else notes[name]=cur;LS.set(STORE,JSON.stringify(notes));stats()}
 
 /* ---------- links ---------- */
 const g=q=>'https://www.google.com/search?q='+enc(q);
@@ -67,6 +67,7 @@ function logoFail(img){if(!img.dataset.step){img.dataset.step=1;img.src=`https:/
 function logoOk(img){if(img.naturalWidth&&img.naturalWidth<=16)logoFail(img)}
 
 /* ---------- rows ---------- */
+const rolesBtn=n=>{const k=(n.roles||[]).length;return `<button class="rolesbtn${k?' has':''}" type="button" title="Roles you applied for here — flips the box"><svg><use href="#i-brief"/></svg>${k?k+(k>1?' roles':' role'):'Roles'}</button>`};
 function row(c,i){
  const n=getN(c.name),name=esc(c.name),h=hue(c.category);
  const opts=STATUSES.map(([v,l])=>`<option value="${v}"${(n.status||'')===v?' selected':''}>${l}</option>`).join('');
@@ -86,6 +87,7 @@ function row(c,i){
   ${ic('car'+(c.careers?'':' dim'),L.careers(c),'brief',c.careers?'Official careers page':'Search for careers page')}
   ${ic('li',L.liCo(c),'li','LinkedIn company page')}
   ${ic('gj',L.gJobs(c),'search','Google jobs')}
+  ${rolesBtn(n)}
  </div>
  <div class="crow"><select class="status" data-s="${n.status||''}" aria-label="Status for ${name}">${opts}</select><div class="cbox"><textarea rows="1" class="${n.comment?'has':''}" placeholder="My comments…" aria-label="Comments for ${name}">${esc(n.comment||'')}</textarea><span class="saved">✓ Saved</span></div></div>
 </article>`
@@ -130,7 +132,7 @@ function render(){
   if(activeGroup==='__gdp'?!c.gdp:activeGroup&&groupOf(c.category)!==activeGroup)return false;
   if(st.size&&!st.has(n.status||'none'))return false;
   if(starOnly&&!n.star)return false;
-  return !term||(c.name+' '+c.category+' '+c.domain+' '+(c.city||'')+' '+(c.gdpName||'')+' '+(n.comment||'')).toLowerCase().includes(term)});
+  return !term||(c.name+' '+c.category+' '+c.domain+' '+(c.city||'')+' '+(c.gdpName||'')+' '+(n.comment||'')+' '+(n.roles||[]).map(r=>r.title+' '+(r.comment||'')).join(' ')).toLowerCase().includes(term)});
  const by={
   name:(a,b)=>a.name.localeCompare(b.name),
   category:(a,b)=>a.category.localeCompare(b.category)||a.name.localeCompare(b.name),
@@ -165,21 +167,72 @@ function stampStatus(tr,name,val,extra){
   const u=tr.querySelector('.upd');if(u)u.textContent='Edited '+d;
  }
  setN(name,patch)}
-/* "Applied" asks which role first; the role goes into the comment */
-let rolePending=null;
-function askRole(s,tr,name,prev){rolePending={s,tr,name,prev};$('#roleCo').textContent=name;$('#roleName').value='';$('#roleModal').hidden=false;setTimeout(()=>$('#roleName').focus(),50)}
-function closeRole(save){const p=rolePending;if(!p)return;rolePending=null;$('#roleModal').hidden=true;
- if(save===null){p.s.value=p.prev;p.s.dataset.s=p.prev;return}
- const r=save.trim();p.s.dataset.s='applied';stampStatus(p.tr,p.name,'applied',r?'Role: '+r:'');toast(r?'Applied for '+r+' at '+p.name:'Marked as applied')}
-$('#roleForm').onsubmit=e=>{e.preventDefault();closeRole($('#roleName').value)};
-$('#roleSkip').onclick=()=>closeRole('');
-$('#roleCancel').onclick=()=>closeRole(null);
-$('#roleModal').addEventListener('keydown',e=>{if(e.key==='Escape')closeRole(null)});
 $('#rows').addEventListener('change',e=>{const s=e.target;if(!s.classList.contains('status'))return;
  const tr=s.closest('.card'),name=tr.dataset.name;
- if(s.value==='applied'){askRole(s,tr,name,getN(name).status||'');return}
- s.dataset.s=s.value;stampStatus(tr,name,s.value)});
+ s.dataset.s=s.value;stampStatus(tr,name,s.value);
+ /* "Applied" flips the box so the role can be added on the back */
+ if(s.value==='applied'){s.blur();openFlip(tr)}});
 $('#rows').addEventListener('click',e=>{const b=e.target.closest('.star');if(!b)return;const name=b.closest('.card').dataset.name,on=!getN(name).star;setN(name,{star:on});b.classList.toggle('on',on);b.closest('.card').classList.toggle('starred',on);b.textContent=on?'★':'☆'});
+
+/* ---------- roles: click a box → it grows and flips; the back lists every role at that company ---------- */
+const stampLine=v=>Object.fromEntries(STATUSES)[v]+' on '+new Date().toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
+const newRole=(title,status)=>{status=status||'applied';return{id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),title,status,comment:stampLine(status),updated:Date.now()}};
+const FLIP_MS=matchMedia('(prefers-reduced-motion:reduce)').matches?0:520;
+let flip=null;
+function roleHTML(r){
+ const opts=STATUSES.map(([v,l])=>`<option value="${v}"${(r.status||'')===v?' selected':''}>${l}</option>`).join('');
+ return `<div class="role" data-id="${esc(r.id)}">
+  <div class="rtop"><input class="rtitle" type="text" maxlength="80" value="${esc(r.title)}" placeholder="Role title" aria-label="Role title"><select class="status" data-s="${esc(r.status||'')}" aria-label="Status for this role">${opts}</select><button class="rdel" type="button" title="Remove this role" aria-label="Remove role ${esc(r.title)}">✕</button></div>
+  <div class="cbox"><textarea rows="1" class="${r.comment?'has':''}" placeholder="Comments for this role…" aria-label="Comments for this role">${esc(r.comment||'')}</textarea></div>
+ </div>`}
+function drawRoles(){const rs=getN(flip.name).roles||[],list=flip.el.querySelector('.rlist');
+ list.innerHTML=rs.length?rs.map(roleHTML).join(''):'<p class="rempty">No roles yet.<br>Add each role you apply for at this company — every role keeps its own status and comments.</p>';
+ flip.el.querySelector('.rcount').textContent=rs.length?rs.length+(rs.length>1?' roles':' role'):'No roles yet';
+ list.querySelectorAll('textarea').forEach(autosize)}
+function saveRoles(fn){const rs=(getN(flip.name).roles||[]).map(r=>({...r}));const out=fn(rs)||rs;setN(flip.name,{roles:out})}
+function flipBox(){const W=Math.min(560,innerWidth-24),H=Math.min(640,innerHeight-24);return{left:(innerWidth-W)/2,top:(innerHeight-H)/2,width:W,height:H}}
+function place(el,r){for(const k of['left','top','width','height'])el.style[k]=r[k]+'px'}
+function openFlip(card){
+ if(flip)return;const name=card.dataset.name,c=companies.find(x=>x.name===name)||{name,category:''};
+ const ov=document.createElement('div');ov.className='flipov';
+ ov.innerHTML=`<div class="flipper" role="dialog" aria-modal="true" aria-label="Roles at ${esc(name)}"><div class="face front" aria-hidden="true"></div><div class="face back">
+  <header class="rhead">${logoHTML(c)}<div class="cname"><h3>${esc(name)}</h3><div class="rsub">My roles here · <span class="rcount"></span></div></div><button class="rclose" type="button" title="Close (Esc)" aria-label="Close">✕</button></header>
+  <div class="rlist"></div>
+  <form class="radd"><input type="text" maxlength="80" placeholder="Add a role — e.g. Data Analyst" autocomplete="off" aria-label="New role title"><button class="btn primary" type="submit">+ Add role</button></form>
+ </div></div>`;
+ const el=ov.firstChild,front=el.querySelector('.front'),clone=card.cloneNode(true);clone.removeAttribute('data-name');front.appendChild(clone);
+ place(el,card.getBoundingClientRect());document.body.appendChild(ov);card.style.visibility='hidden';document.body.style.overflow='hidden';
+ flip={name,card,ov,el};drawRoles();
+ el.getBoundingClientRect();ov.classList.add('open');place(el,flipBox());
+ if(matchMedia('(hover:hover)').matches)setTimeout(()=>flip&&el.querySelector('.radd input').focus({preventScroll:true}),FLIP_MS);
+ ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('.rclose')){closeFlip();return}
+  const d=e.target.closest('.rdel');if(!d)return;const id=d.closest('.role').dataset.id,r=(getN(name).roles||[]).find(x=>x.id===id);
+  if(r&&r.comment&&r.comment.trim()&&!confirm(`Remove “${r.title||'this role'}” and its comments?`))return;
+  saveRoles(rs=>rs.filter(x=>x.id!==id));drawRoles()});
+ ov.addEventListener('input',e=>{const t=e.target,ro=t.closest('.role');if(!ro)return;
+  if(t.tagName==='TEXTAREA'){autosize(t);t.classList.toggle('has',!!t.value.trim())}
+  const key=t.classList.contains('rtitle')?'title':t.tagName==='TEXTAREA'?'comment':'';if(!key)return;
+  saveRoles(rs=>{const r=rs.find(x=>x.id===ro.dataset.id);if(r){r[key]=t.value;r.updated=Date.now()}})});
+ ov.addEventListener('change',e=>{const s=e.target;if(!s.classList.contains('status'))return;s.dataset.s=s.value;
+  const ro=s.closest('.role'),t=ro.querySelector('textarea');
+  saveRoles(rs=>{const r=rs.find(x=>x.id===ro.dataset.id);if(!r)return;r.status=s.value;r.updated=Date.now();
+   if(s.value){const cur=r.comment||'';r.comment=cur.trim()?stampLine(s.value)+'\n'+cur:stampLine(s.value);t.value=r.comment;t.classList.add('has');autosize(t)}})});
+ el.querySelector('.radd').onsubmit=e=>{e.preventDefault();const i=e.target.querySelector('input'),v=i.value.trim();if(!v){i.focus();return}
+  saveRoles(rs=>{rs.push(newRole(v))});i.value='';drawRoles();const l=el.querySelector('.rlist');l.scrollTop=l.scrollHeight;i.focus()};
+}
+function closeFlip(){
+ if(!flip)return;const f=flip;flip=null;
+ saveRolesClean(f.name);
+ const b=f.card.querySelector('.rolesbtn');if(b)b.outerHTML=rolesBtn(getN(f.name));
+ const fb=f.el.querySelector('.front .rolesbtn');if(fb)fb.outerHTML=rolesBtn(getN(f.name));
+ f.ov.classList.remove('open');place(f.el,f.card.getBoundingClientRect());
+ setTimeout(()=>{f.ov.remove();f.card.style.visibility='';document.body.style.overflow='';const nb=f.card.querySelector('.rolesbtn');if(nb&&document.activeElement===document.body)nb.focus({preventScroll:true})},FLIP_MS)}
+/* a role left with no title and no comment is dropped when the box closes */
+function saveRolesClean(name){const rs=getN(name).roles||[],keep=rs.filter(r=>(r.title||'').trim()||(r.comment||'').trim());if(keep.length!==rs.length)setN(name,{roles:keep})}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&flip)closeFlip()});
+$('#rows').addEventListener('click',e=>{const card=e.target.closest('.card');if(!card)return;
+ if(!e.target.closest('.rolesbtn')&&(e.target.closest('a,button,select,textarea,input,label')||String(getSelection())))return;
+ openFlip(card)});
 
 ['search','starOnly'].forEach(id=>$('#'+id).addEventListener('input',render));
 $('#sort').addEventListener('change',render);

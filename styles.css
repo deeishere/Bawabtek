@@ -255,3 +255,41 @@ main{padding:16px 24px 50px}
 .hello button.danger:hover{color:#e5484d}
 
 .btn.linkish{background:none;border:0;color:var(--muted);font-size:12px;justify-content:center;padding:4px}.btn.linkish:hover{color:var(--text);transform:none}
+
+/* ---------- roles: box grows + flips, back lists the roles ---------- */
+.card{cursor:pointer}
+.card :is(a,button,select,textarea,input){cursor:revert}.card :is(a,button,select){cursor:pointer}
+.rolesbtn{margin-left:auto;display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 10px;border:1px solid var(--line);border-radius:999px;background:var(--panel2);color:var(--muted);font-size:11px;font-weight:650;white-space:nowrap;transition:.15s}
+.rolesbtn svg{width:12px;height:12px;flex:none}
+.rolesbtn:hover{color:var(--text);border-color:var(--violet)}
+.rolesbtn.has{color:var(--violet);border-color:color-mix(in srgb,var(--violet) 45%,transparent);background:color-mix(in srgb,var(--violet) 12%,var(--panel2))}
+.flipov{position:fixed;inset:0;z-index:90;perspective:1800px;background:transparent;transition:background .5s,backdrop-filter .5s}
+.flipov.open{background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.flipper{position:fixed;transform-style:preserve-3d;transition:left .52s cubic-bezier(.2,.8,.2,1),top .52s cubic-bezier(.2,.8,.2,1),width .52s cubic-bezier(.2,.8,.2,1),height .52s cubic-bezier(.2,.8,.2,1),transform .52s cubic-bezier(.2,.8,.2,1)}
+.flipov.open .flipper{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:20px;overflow:hidden}
+.face.front{pointer-events:none}
+.face.front .card{height:100%;transform:none!important;backdrop-filter:none!important;background:linear-gradient(var(--panel),var(--panel)),var(--bg2)}
+.face.back{transform:rotateY(180deg);display:flex;flex-direction:column;background:linear-gradient(var(--panel),var(--panel)),var(--bg2);border:1px solid color-mix(in srgb,var(--accent) 70%,var(--line));box-shadow:0 30px 80px #0000004d}
+.rhead{display:flex;align-items:center;gap:12px;padding:16px 16px 14px;border-bottom:1px solid var(--line)}
+.rhead .logo{width:76px;height:52px}
+.rhead .cname{flex:1;min-width:0}
+.rhead h3{margin:0;font-size:18px;letter-spacing:-.015em;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rsub{color:var(--muted);font-size:12px;margin-top:3px}
+.rclose,.rdel{flex:none;display:grid;place-items:center;border:1px solid var(--line);background:var(--panel2);color:var(--muted);border-radius:10px;cursor:pointer;transition:.15s}
+.rclose{width:34px;height:34px;font-size:14px}.rdel{width:30px;height:30px;font-size:12px}
+.rclose:hover{color:var(--text);border-color:var(--faint)}.rdel:hover{color:var(--red);border-color:var(--red)}
+.rlist{flex:1;min-height:0;overflow:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.rempty{margin:auto;text-align:center;color:var(--muted);font-size:13px;line-height:1.6;max-width:320px}
+.role{border:1px solid var(--line);border-radius:14px;background:var(--panel2);padding:10px;display:flex;flex-direction:column;gap:8px}
+.rtop{display:flex;gap:6px;align-items:center}
+.rtitle{flex:1;min-width:0;border:1px solid transparent;background:transparent;border-radius:8px;padding:5px 7px;font-size:14px;font-weight:700;outline:none;transition:.15s}
+.rtitle:hover{border-color:var(--line)}.rtitle:focus{border-color:var(--accent);background:var(--panel)}
+.role .status{flex:none;min-width:0;width:128px}
+.role .cbox textarea{min-height:36px;resize:none;font-size:12.5px}
+.radd{display:flex;gap:8px;padding:12px 16px 16px;border-top:1px solid var(--line)}
+.radd input{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:var(--panel2);font-size:14px;outline:none}
+.radd input:focus{border-color:var(--accent2)}
+.radd .btn{flex:none}
+@media(max-width:480px){.rtop{flex-wrap:wrap}.rtitle{flex-basis:100%;order:-1}.role .status{flex:1}.rhead .logo{width:60px;height:42px}}
+@media(prefers-reduced-motion:reduce){.flipper,.flipov{transition:none}}
