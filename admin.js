@@ -1,7 +1,8 @@
 /* Bawabtek admin — company manager.
    Reads lines 1, 3 and 4 of app.js (companies, LOGOS, DARK_LOGOS) and keeps edits as a draft in
    this browser. Publish writes the new app.js to GitHub (GitHub Pages then redeploys), together
-   with companies.json, the public copy of the list; Download is the manual fallback. */
+   with the two copies of the list that need no script: companies.json and the plain list inside
+   index.html. Download is the manual fallback. */
 // Password: set with `python3 set_admin_password.py` (stores only a salted PBKDF2 hash, never the password).
 const ADMIN_PASS={"salt": "baca58dd8c613bbfc0dddb52072c7fde", "hash": "a1183126535847cf02ecd451ae81a4df24e345ee69808b0e5722039b2e2d319a", "iter": 200000};
 const $=s=>document.querySelector(s);
@@ -331,6 +332,26 @@ function buildCompaniesJson(list=companies,updated=today()){
  const top=JSON.stringify({...JSON_ABOUT,updated,count:list.length,fields:JSON_FIELDS},null,1).slice(0,-2); // drop the closing "\n}"
  return top+',\n "companies": [\n'+list.map(c=>'  '+ser(c)).join(',\n')+'\n ]\n}\n';
 }
+/* index.html carries a plain HTML copy of the list inside #rows, between the two markers, plus the
+   two totals in the stats row, so readers that don't run scripts still see every company. The
+   page's script replaces that copy with the real cards as soon as it runs.
+   The markup must stay identical to static_list() and apply_static() in make_companies_json.py. */
+const STATIC_A='<!--static-list:start-->',STATIC_B='<!--static-list:end-->';
+function buildStaticList(list=companies){
+ const link=(href,label)=>`<a href="${esc(href)}">${esc(label)}</a>`;
+ const rows=list.map(c=>{const web=c.site||(c.domain?'https://'+c.domain:'');
+  return '<li>'+[`<b>${esc(c.name)}</b>`,esc(c.category),esc(c.city),web&&link(web,'Website'),c.careers&&link(c.careers,'Careers'),c.gdp&&link(c.gdp,c.gdpName?'Graduate program: '+c.gdpName:'Graduate program'),c.linkedin&&link(c.linkedin,'LinkedIn')].filter(Boolean).join(' · ')+'</li>'});
+ const intro=`All ${list.length} companies in this tracker, each with its website and, where one exists, its careers page and graduate program. No sign-in is needed to read this list. The same list as JSON: <a href="companies.json">https://bawabtek.doaa.engineer/companies.json</a>. Search, filters and personal notes need JavaScript.`;
+ return '\n<div class="static-list"><p>'+intro+'</p>\n<ul>\n'+rows.join('\n')+'\n</ul></div>\n';
+}
+// index.html with the plain list and the two totals refreshed, or null if it has no markers.
+function applyStatic(html,list=companies){
+ const a=html.indexOf(STATIC_A),b=html.indexOf(STATIC_B);
+ if(a<0||b<a)return null;
+ html=html.slice(0,a+STATIC_A.length)+buildStaticList(list)+html.slice(b);
+ for(const[id,n]of[['sTotal',list.length],['sGdp',list.filter(c=>c.gdp).length]])html=html.replace(new RegExp(`(<b id="${id}">)\\d+(</b>)`),(m,p,q)=>p+n+q);
+ return html;
+}
 function commitMessage(d){
  const parts=[d.added.length&&'add '+d.added.join(', '),d.edited.length&&'edit '+d.edited.join(', '),!d.added.length&&!d.edited.length&&d.uploads.length&&'upload '+d.uploads.map(p=>p.replace('logos/','')).join(', '),d.removed.length&&'remove '+d.removed.join(', '),d.logosChanged&&!d.added.length&&!d.edited.length&&!d.removed.length&&'update logo map'].filter(Boolean);
  let title='Admin: '+parts.join('; ');if(title.length>72)title=`Admin: ${d.added.length} added, ${d.edited.length} edited, ${d.removed.length} removed`;
@@ -342,7 +363,7 @@ async function publish(){
  const d=diff();if(!d.total)return;
  const btn=$('#pubBtn');btn.disabled=true;btn.textContent='Publishing…';
  try{
-  // Everything goes out as ONE commit (app.js + companies.json + any uploaded logos), via the Git data API.
+  // Everything goes out as ONE commit (app.js + companies.json + index.html + any uploaded logos), via the Git data API.
   const head=(await ghApi(`git/ref/heads/${encodeURIComponent(gh.branch)}`)).object.sha;
   const base=(await ghApi(`git/commits/${head}`)).tree.sha;
   const remote=b64dec((await ghApi(`contents/app.js?ref=${head}`)).content),rp=parse(remote);
@@ -350,7 +371,9 @@ async function publish(){
   const lines=[...rp.lines];
   lines[0]='const companies = '+ser(companies)+';';lines[2]='const LOGOS='+ser(logos)+';';lines[3]='const DARK_LOGOS='+ser(dark)+';';
   const text=lines.join('\n');
-  const files=[['app.js',b64enc(text)],['companies.json',b64enc(buildCompaniesJson())],...Object.entries(pending).map(([p,f])=>[p,f.b64])];
+  // The plain list lives in index.html, so GitHub's current copy of the page is refreshed too.
+  const page=applyStatic(b64dec((await ghApi(`contents/index.html?ref=${head}`)).content));
+  const files=[['app.js',b64enc(text)],['companies.json',b64enc(buildCompaniesJson())],...(page?[['index.html',b64enc(page)]]:[]),...Object.entries(pending).map(([p,f])=>[p,f.b64])];
   const tree=[];
   for(const[path,content]of files){
    btn.textContent=`Uploading ${tree.length+1}/${files.length}…`;
@@ -422,7 +445,8 @@ $('#dlBtn').onclick=()=>{
  setTimeout(()=>download('companies.json',buildCompaniesJson(),'application/json'),300);
  const ups=Object.entries(pending);
  ups.forEach(([p,f],i)=>setTimeout(()=>download(p.split('/').pop(),Uint8Array.from(atob(f.b64),c=>c.charCodeAt(0)),f.type),300*(i+2)));
- toast(ups.length?`app.js, companies.json and ${ups.length} logo file(s) downloaded: put the logos in logos/`:'app.js and companies.json downloaded — replace the ones in the project folder');
+ // index.html is not downloaded: a copy from here could overwrite newer local edits to the page.
+ toast((ups.length?`app.js, companies.json and ${ups.length} logo file(s) downloaded: put the logos in logos/`:'app.js and companies.json downloaded — replace the ones in the project folder')+', then run make_companies_json.py');
 };
 form().elements.logoFile.addEventListener('change',e=>pickLogo(e.target.files[0]));
 $('#discardBtn').onclick=()=>{if(confirm('Throw away every change in this draft?')){reset();refresh();toast('Draft discarded')}};
