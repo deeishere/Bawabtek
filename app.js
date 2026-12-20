@@ -267,13 +267,17 @@ $('#restoreFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{
 
 /* ---------- welcome / user name ---------- */
 const NAME_KEY='career-tracker-user-name';
-function showHello(){const n=LS.get(NAME_KEY),h=$('#hello');if(!n){h.hidden=true;return}
- h.hidden=false;h.textContent='Welcome back, '+n;
+const GUEST_KEY='career-tracker-guest';   // set once someone chose to use the page without a name or account
+/* Signing in is optional: with no name the page still works (notes stay in this browser)
+   and this line offers the way in, instead of the welcome card blocking the list. */
+function showHello(){const n=LS.get(NAME_KEY),h=$('#hello');
+ h.hidden=false;h.textContent=n?'Welcome back, '+n:'Welcome';
  const add=(text,fn,cls)=>{const b=document.createElement('button');b.type='button';b.textContent=text;if(cls)b.className=cls;b.onclick=fn;h.appendChild(b)};
  if(Sync.user()){const s=document.createElement('span');s.id='syncState';s.className='syncstate';s.textContent=Sync.label();h.appendChild(s);add('Account',()=>card('account'))}
+ else if(!n){if(Sync.on){add('Sign in',()=>card('signin'));add('Create account',()=>card('create'))}else add('Add your name',()=>card('local'))}
  else{add('Change name',()=>card('rename'));if(Sync.on)add('Sync my devices',()=>card('create'));add('Delete account',deleteAccount,'danger')}}
 const firstCard=()=>card(Sync.on?'create':'local');
-function wipeLocal(){[STORE,NAME_KEY].forEach(LS.del);notes={};showHello();stats();render();firstCard()}
+function wipeLocal(){[STORE,NAME_KEY,GUEST_KEY].forEach(LS.del);notes={};showHello();stats();render();firstCard()}
 async function signOut(){if(!confirm('Sign out on this device?\n\nYour notes stay in your account. Sign in again with your username and PIN to get them back.'))return;
  if(await Sync.signOut()){wipeLocal();toast('Signed out')}}
 async function deleteAccount(){const synced=Sync.user();
@@ -286,11 +290,11 @@ async function deleteAccount(){const synced=Sync.user();
 let cardMode='',shownCode='';
 const closeCard=()=>{$('#welcome').hidden=true};
 const CARDS={
- local:{title:'Welcome 👋',msg:'Write your name to get started.',f:['Name'],go:'Continue',links:has=>[has&&['Not now',closeCard,'linkish']]},
+ local:{title:'Welcome 👋',msg:'Write your name to get started.',f:['Name'],go:'Continue',links:has=>[[has?'Not now':'Skip for now',localOnly,'linkish']]},
  create:{title:'Welcome 👋',msg:'Create an account to open your notes on any phone or computer. Your name is what the page calls you; your username and PIN are what you sign in with.',f:['Name','User','Pin'],go:'Create account',
-  links:has=>[['I already have an account — Sign in',()=>card('signin',1)],[has?'Not now':'Use on this device only, without an account',localOnly,'linkish']]},
+  links:has=>[['I already have an account — Sign in',()=>card('signin',1)],has?['Not now',localOnly,'linkish']:['Continue without an account',localOnly]]},
  signin:{title:'Sign in',msg:'Enter your username and PIN.',f:['User','Pin'],go:'Sign in',
-  links:()=>[['Forgot your PIN?',()=>card('reset',1),'linkish'],['Create a new account',()=>card('create',1),'linkish']]},
+  links:()=>[['Forgot your PIN?',()=>card('reset',1),'linkish'],['Create a new account',()=>card('create',1),'linkish'],['Not now',localOnly,'linkish']]},
  reset:{title:'Reset your PIN',msg:'Enter your username, the recovery code you saved when you created the account, and a new PIN. Other devices will be signed out.',f:['User','Code','Pin'],newPin:1,go:'Reset PIN',
   links:()=>[['Back to sign in',()=>card('signin',1),'linkish']]},
  rename:{title:'Change name',msg:()=>Sync.user()?'This is the name the page calls you. Your username stays the same.':'Write the name the page should call you.',f:['Name'],go:'Save',links:()=>[['Cancel',closeCard,'linkish']]},
@@ -314,7 +318,11 @@ const cardErr=m=>{const e=$('#welcomeErr');e.textContent=m;e.hidden=false};
 const asciiDigits=s=>s.replace(/[\u0660-\u0669\u06F0-\u06F9]/g,d=>d.charCodeAt(0)&15);
 const typedName=()=>$('#welcomeName').value.trim().replace(/\s+/g,' ');
 function setName(n,msg){LS.set(NAME_KEY,n);showHello();toast(msg)}
-function localOnly(){const n=typedName();if(LS.get(NAME_KEY))return closeCard();if(!n)return cardErr('Write your name first.');setName(n,'Welcome, '+n+'!');closeCard()}
+/* Leave the card without an account. A name typed on the card is kept; with no name the visitor
+   simply uses the page as a guest, which is remembered so the card does not come back on every visit. */
+function localOnly(){
+ if(!LS.get(NAME_KEY)){const n=CARDS[cardMode].f.includes('Name')?typedName():'';if(n)setName(n,'Welcome, '+n+'!');else{LS.set(GUEST_KEY,'1');showHello()}}
+ closeCard()}
 function copyCode(){const no=()=>toast('Could not copy — write it down instead');try{navigator.clipboard.writeText(shownCode).then(()=>toast('Code copied'),no)}catch{no()}}
 async function newCode(){if(!confirm('Make a new recovery code?\n\nYour old code will stop working.'))return;
  const r=await Sync.newCode();if(!r.ok){toast(r.msg);if(!Sync.user())closeCard();return}shownCode=r.recovery;card('code')}
@@ -336,8 +344,19 @@ async function submitCard(){const f=$('#welcomeForm'),c=CARDS[cardMode],need=k=>
  if(!r.ok){if(!Sync.user()&&(cardMode==='rename'||cardMode==='pin')){closeCard();return toast(r.msg)}return cardErr(r.msg)}
  if(r.name)LS.set(NAME_KEY,r.name);showHello();toast(r.msg);
  if(r.recovery){shownCode=r.recovery;card('code')}else closeCard()}
-$('#welcomeForm').onsubmit=e=>{e.preventDefault();submitCard()};
-showHello();if(!LS.get(NAME_KEY))firstCard();
-Sync.init();
-
 drawChips();stats();render();
+
+/* The welcome card and sync start last, after the list is on screen, so a failure in them
+   can no longer leave "0 Companies listed" and an empty page. The usual cause is an older
+   cached copy of this page running this newer script (it lacks sync.js or the newer welcome
+   card), so reload once per tab to pick up the current page. */
+const RELOADED='bawabtek-reloaded-stale-page';
+try{
+ $('#welcomeForm').onsubmit=e=>{e.preventDefault();submitCard()};
+ showHello();if(!LS.get(NAME_KEY)&&!LS.get(GUEST_KEY))firstCard();   // offered once; skipping it is remembered
+ Sync.init();
+}catch(e){
+ console.error('Welcome/sync could not start:',e);
+ let first=false;try{first=!sessionStorage.getItem(RELOADED);sessionStorage.setItem(RELOADED,'1')}catch{}
+ if(first)location.reload();
+}

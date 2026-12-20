@@ -56,7 +56,10 @@ Each account has three things:
 - Changes save to the account about a second after each edit, and each device
   picks up the others' changes when the page is opened or brought back to the
   front. If two devices edit at once, the newer edit wins per company.
-- "Use on this device only" keeps the old no-account behaviour.
+- An account is optional. "Continue without an account" closes the welcome card
+  (with or without a name) and it is not shown again; notes then stay in that
+  browser only. "Sign in" and "Create account" stay available next to the
+  greeting at the top of the page.
 
 ## Forgotten PIN
 
