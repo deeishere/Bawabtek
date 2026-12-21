@@ -25,7 +25,8 @@ const Sync=(()=>{
  /* per company, whichever side was edited last wins */
  function merge(local,remote){const out={...remote};for(const k in local)if(!out[k]||(local[k].updated||0)>(out[k].updated||0))out[k]=local[k];return out}
  const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
- const remoteNotes=d=>d&&d.notes&&typeof d.notes==='object'&&!Array.isArray(d.notes)?d.notes:{};
+ /* the account's notes, with companies that changed name moved to their current name (renameNotes is in app.js) */
+ const remoteNotes=d=>{const n=d&&d.notes&&typeof d.notes==='object'&&!Array.isArray(d.notes)?d.notes:{};if(typeof renameNotes==='function')renameNotes(n);return n};
 
  /* don't redraw the list under someone who is typing or has a card open:
     take the new notes now, redraw once they are done */
