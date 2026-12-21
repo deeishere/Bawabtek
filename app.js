@@ -12,8 +12,8 @@ const GDP_TYPES={
  global:{w:[[9,12]],why:'global firms usually recruit in the autumn for next year\'s intake'},
  coop:{w:[[3,5],[10,12]],why:'co-op and internship places open before each semester'},
  rolling:{w:[[1,12]],why:'fresh-graduate roles are posted on a rolling basis'}};
-const GDP_TYPE_OF={global:['Lucid','Ericsson','Microsoft','Google','Siemens','Globant','Devoteam','HungerStation','BCG','McKinsey & Company','KPMG','PwC','EY','Accenture','BlackRock','Mastercard','Lenovo','Amazon'],
- coop:['SAMI','Hadeed','Elm','Tamkeen','Zid','Moyasar','Azem','Jasara','Bain & Company','Saudi Ceramics','Southern Cement','Bahri'],
+const GDP_TYPE_OF={global:['Lucid','Ericsson','Microsoft','Google','Siemens','Globant','Devoteam','HungerStation','BCG','McKinsey & Company','KPMG','PwC','EY','Accenture','BlackRock','Mastercard','Lenovo','Amazon','Deloitte','Oliver Wyman','WSP','FGS Global','Oracle','SAP','Huawei','Qualcomm'],
+ coop:['SAMI','Hadeed','Elm','Tamkeen','Zid','Moyasar','Azem','Jasara','Bain & Company','Saudi Ceramics','Southern Cement','Bahri','Airbus','SAS'],
  rolling:['Channels by stc','Specialized by stc','Tawal','IBM','HPE','Saudi Energy']};
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function gdpEstimate(c,now=new Date()){
