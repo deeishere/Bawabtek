@@ -3,7 +3,7 @@
  "url": "https://bawabtek.doaa.engineer/",
  "about": "Saudi companies with links to their careers pages and graduate programs. Public and read-only; no sign-in is needed. This is the same list the website shows.",
  "updated": "2026-12-24",
- "count": 183,
+ "count": 184,
  "fields": {
   "name": "Company name. A former or local name may follow in brackets.",
   "category": "Sector or parent group.",
@@ -176,6 +176,7 @@
   {"name": "InnovationTeam", "category": "Technology & consulting", "domain": "innovationteam.com", "city": "Riyadh", "careers": "https://apply.workable.com/innovationteam/", "linkedin": "https://www.linkedin.com/company/innovationteamcom"},
   {"name": "Müller's Solutions", "category": "Technology & consulting", "domain": "mullerssolutions.com", "city": "Riyadh", "site": "https://www.mullerssolutions.com", "careers": "https://careers.mullerssolutions.com/careers?country=Saudi+Arabia", "linkedin": "https://www.linkedin.com/company/muller-s-solutions"},
   {"name": "Ejada", "category": "Technology & services", "domain": "ejada.com", "city": "Riyadh", "careers": "https://www.ejada.com/about/careers", "linkedin": "https://www.linkedin.com/company/ejada"},
+  {"name": "DXC Technology", "category": "Technology & services", "domain": "dxc.com", "city": "Riyadh", "gdp": "https://careers.dxc.com/job/24339496/it-fresh-graduate-riyadh-sa/", "gdpName": "IT Fresh Graduate (Riyadh)", "careers": "https://careers.dxc.com/job-search-results/?compliment[]=Saudi%20Arabia", "linkedin": "https://www.linkedin.com/company/dxctechnology/"},
   {"name": "Wakeb", "category": "Technology & AI", "domain": "wakeb.tech", "city": "Riyadh", "linkedin": "https://www.linkedin.com/company/wakeb-data"},
   {"name": "DataVolt", "category": "Technology & infrastructure", "domain": "data-volt.com", "city": "Riyadh", "careers": "https://data-volt.com/careers/", "linkedin": "https://www.linkedin.com/company/data-volt"},
   {"name": "Oracle", "category": "Technology & software", "domain": "oracle.com", "city": "Riyadh", "careers": "https://careers.oracle.com/en/sites/jobsearch/jobs?mode=location&location=Saudi+Arabia&locationId=300000000149211&locationLevel=country", "gdp": "https://www.oracle.com/careers/students-grads/", "gdpName": "Oracle Class Of (Students & Graduates)", "linkedin": "https://www.linkedin.com/company/oracle"},
