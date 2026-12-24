@@ -2,8 +2,8 @@
  "name": "Bawabtek — Saudi Company Career Tracker",
  "url": "https://bawabtek.doaa.engineer/",
  "about": "Saudi companies with links to their careers pages and graduate programs. Public and read-only; no sign-in is needed. This is the same list the website shows.",
- "updated": "2026-12-21",
- "count": 181,
+ "updated": "2026-12-24",
+ "count": 182,
  "fields": {
   "name": "Company name. A former or local name may follow in brackets.",
   "category": "Sector or parent group.",
@@ -196,6 +196,7 @@
   {"name": "Hams.AI", "category": "Technology & AI", "domain": "hams.ai", "city": "Riyadh", "gdp": "https://www.hams.ai/company/careers/#open-roles", "gdpName": "Internship Program (Business, Technical, Sales)", "careers": "https://www.hams.ai/company/careers/", "linkedin": "https://www.linkedin.com/company/hamsaisa"},
   {"name": "DEEP.SA", "category": "Technology & AI", "domain": "deep.sa", "city": "Riyadh", "careers": "https://www.linkedin.com/company/deepforai/jobs/", "linkedin": "https://www.linkedin.com/company/deepforai"},
   {"name": "Emdad by Elm", "category": "Technology & digital", "domain": "emdad.elm.sa", "city": "Riyadh", "site": "https://www.elm.sa", "careers": "https://career.elm.sa", "linkedin": "https://www.linkedin.com/company/emdad-al-khebrat"},
+  {"name": "Infinite PL", "category": "Technology & digital", "domain": "infinitepl.com", "city": "Riyadh", "gdp": "https://jobs.lever.co/infinitepl/5d893219-0659-474a-ad17-acca3cbb2393", "gdpName": "2026 KSA Analyst Program (Data & AI)", "careers": "https://jobs.lever.co/infinitepl", "linkedin": "https://www.linkedin.com/company/infinitepl"},
   {"name": "Mufeed (مفيد)", "category": "Events & media", "domain": "mufeed.com", "city": "Riyadh", "careers": "https://mufeed.com/careers/apply", "linkedin": "https://www.linkedin.com/company/mufeed-ksa"}
  ]
 }
