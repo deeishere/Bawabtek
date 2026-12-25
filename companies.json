@@ -3,7 +3,7 @@
  "url": "https://bawabtek.doaa.engineer/",
  "about": "Saudi companies with links to their careers pages and graduate programs. Public and read-only; no sign-in is needed. This is the same list the website shows.",
  "updated": "2026-12-25",
- "count": 184,
+ "count": 185,
  "fields": {
   "name": "Company name. A former or local name may follow in brackets.",
   "category": "Sector or parent group.",
@@ -187,6 +187,7 @@
   {"name": "AirTrunk", "category": "Technology & infrastructure", "domain": "airtrunk.com", "city": "Riyadh", "careers": "https://airtrunk.com/careers/", "linkedin": "https://www.linkedin.com/company/airtrunk"},
   {"name": "Tamara", "category": "Fintech", "domain": "tamara.co", "city": "Riyadh", "careers": "https://job-boards.greenhouse.io/Tamara", "gdp": "https://job-boards.greenhouse.io/Tamara", "gdpName": "Builders Program (12-month, Saudi graduates)", "linkedin": "https://www.linkedin.com/company/tamara"},
   {"name": "Tarmeez Capital (ترميز المالية)", "category": "Fintech", "domain": "tarmeez.co", "city": "Riyadh", "gdp": "https://careers.tarmeez.co/jobs/6598145-data-scientist-fresh-grad", "gdpName": "Data Scientist – Fresh Graduate (Saudi nationals)", "careers": "https://careers.tarmeez.co/jobs", "linkedin": "https://www.linkedin.com/company/tarmeez-capital/"},
+  {"name": "Nayla Finance (نايلة)", "category": "Fintech", "domain": "naylafinance.com", "city": "Riyadh", "careers": "https://naylafinance.teamtailor.com/jobs", "linkedin": "https://www.linkedin.com/company/nayla-finance/"},
   {"name": "Deloitte", "category": "Consulting", "domain": "deloitte.com", "city": "Riyadh", "site": "https://www.deloitte.com/middle-east/en.html", "careers": "https://middleeastjobs.deloitte.com/careersME", "gdp": "https://www.deloitte.com/middle-east/en/about/people/mustaqbaly-ksa.html", "gdpName": "Mustaqbaly (Saudi graduate program)", "linkedin": "https://www.linkedin.com/company/deloitte"},
   {"name": "Oliver Wyman", "category": "Consulting", "domain": "oliverwyman.com", "city": "Riyadh", "gdp": "https://careers.marsh.com/global/en/job/R_376019/OLIVER-WYMAN-CONSULTANT-GRADUATE-PROGRAM-and-INTERNSHIP-2027-SAUDI-NATIONAL", "gdpName": "Consultant Graduate Program & Internship 2027 (Saudi nationals)", "careers": "https://careers.marsh.com/global/en/oliver-wyman-search", "linkedin": "https://www.linkedin.com/company/oliver-wyman"},
   {"name": "WSP", "category": "Consulting", "domain": "wsp.com", "city": "Riyadh", "site": "https://www.wsp.com/en-me", "gdp": "https://www.wsp.com/en-me/careers/job-opportunities?query=graduate", "gdpName": "Graduate Programme", "careers": "https://www.wsp.com/en-me/careers/job-opportunities?country=SA", "linkedin": "https://www.linkedin.com/company/wsp-in-the-middle-east"},
