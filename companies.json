@@ -2,7 +2,7 @@
  "name": "Bawabtek — Saudi Company Career Tracker",
  "url": "https://bawabtek.doaa.engineer/",
  "about": "Saudi companies with links to their careers pages and graduate programs. Public and read-only; no sign-in is needed. This is the same list the website shows.",
- "updated": "2026-12-24",
+ "updated": "2026-12-25",
  "count": 184,
  "fields": {
   "name": "Company name. A former or local name may follow in brackets.",
@@ -82,7 +82,7 @@
   {"name": "Microsoft", "category": "Technology & software", "domain": "microsoft.com", "city": "Riyadh", "gdp": "https://careers.microsoft.com/v2/global/en/students", "gdpName": "Early in Profession", "careers": "https://careers.microsoft.com/v2/global/en/students", "linkedin": "https://www.linkedin.com/company/microsoft"},
   {"name": "IBM", "category": "Technology & software", "domain": "ibm.com", "city": "Riyadh", "gdp": "https://www.ibm.com/careers/career-opportunities", "gdpName": "Entry Level", "careers": "https://www.ibm.com/careers", "linkedin": "https://www.linkedin.com/company/ibm"},
   {"name": "Google", "category": "Technology & software", "domain": "google.com", "city": "Riyadh", "gdp": "https://www.google.com/about/careers/applications/students/", "gdpName": "Students & Graduates", "careers": "https://www.google.com/about/careers/applications/students/", "linkedin": "https://www.linkedin.com/company/google"},
-  {"name": "Siemens", "category": "Technology & industrial", "domain": "siemens.com", "city": "Riyadh", "gdp": "https://www.siemens.com/en-us/company/jobs/growth-careers/siemens-graduate-program/", "gdpName": "Siemens Graduate Program (SGP)", "careers": "https://www.siemens.com/en-us/company/jobs/", "linkedin": "https://www.linkedin.com/company/siemens"},
+  {"name": "Siemens", "category": "Technology & industrial", "domain": "siemens.com", "city": "Riyadh", "gdp": "https://jobs.siemens.com/en_US/externaljobs/SearchJobs/Tamayouz", "gdpName": "Tamayouz Program (recent graduates, KSA)", "careers": "https://jobs.siemens.com/en_US/externaljobs/SearchJobs/?search=Saudi%20Arabia", "linkedin": "https://www.linkedin.com/company/siemens"},
   {"name": "HPE", "category": "Technology & infrastructure", "domain": "hpe.com", "city": "Riyadh", "gdp": "https://careers.hpe.com/us/en/students", "gdpName": "Students & Graduates", "careers": "https://careers.hpe.com/us/en", "linkedin": "https://www.linkedin.com/company/hewlett-packard-enterprise"},
   {"name": "Elm", "category": "Technology & digital", "domain": "elm.sa", "city": "Riyadh", "gdp": "https://career.elm.sa/elm/go/freshgraduate/8483400/", "gdpName": "Tajseer Graduate Program", "careers": "https://elm.sa/ar/recruitment/sectors/Pages/default.aspx", "linkedin": "https://www.linkedin.com/company/elm"},
   {"name": "Mozn", "category": "Technology & AI", "domain": "mozn.ai", "city": "Riyadh", "careers": "https://www.mozn.ai/careers", "linkedin": "https://www.linkedin.com/company/mozn"},
