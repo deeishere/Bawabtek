@@ -352,6 +352,8 @@ function applyStatic(html,list=companies){
  for(const[id,n]of[['sTotal',list.length],['sGdp',list.filter(c=>c.gdp).length]])html=html.replace(new RegExp(`(<b id="${id}">)\\d+(</b>)`),(m,p,q)=>p+n+q);
  return html;
 }
+// app.js is cached for hours under its ?v= address, so each publish moves index.html to the next number.
+const bumpVersion=html=>html.replace(/(<script src="app\.js\?v=)(\d+)(")/,(m,a,n,b)=>a+(+n+1)+b);
 function commitMessage(d){
  const parts=[d.added.length&&'add '+d.added.join(', '),d.edited.length&&'edit '+d.edited.join(', '),!d.added.length&&!d.edited.length&&d.uploads.length&&'upload '+d.uploads.map(p=>p.replace('logos/','')).join(', '),d.removed.length&&'remove '+d.removed.join(', '),d.logosChanged&&!d.added.length&&!d.edited.length&&!d.removed.length&&'update logo map'].filter(Boolean);
  let title='Admin: '+parts.join('; ');if(title.length>72)title=`Admin: ${d.added.length} added, ${d.edited.length} edited, ${d.removed.length} removed`;
@@ -372,8 +374,9 @@ async function publish(){
   lines[0]='const companies = '+ser(companies)+';';lines[2]='const LOGOS='+ser(logos)+';';lines[3]='const DARK_LOGOS='+ser(dark)+';';
   const text=lines.join('\n');
   // The plain list lives in index.html, so GitHub's current copy of the page is refreshed too.
-  const page=applyStatic(b64dec((await ghApi(`contents/index.html?ref=${head}`)).content));
-  const files=[['app.js',b64enc(text)],['companies.json',b64enc(buildCompaniesJson())],...(page?[['index.html',b64enc(page)]]:[]),...Object.entries(pending).map(([p,f])=>[p,f.b64])];
+  const oldPage=b64dec((await ghApi(`contents/index.html?ref=${head}`)).content);
+  const page=bumpVersion(applyStatic(oldPage)??oldPage);
+  const files=[['app.js',b64enc(text)],['companies.json',b64enc(buildCompaniesJson())],['index.html',b64enc(page)],...Object.entries(pending).map(([p,f])=>[p,f.b64])];
   const tree=[];
   for(const[path,content]of files){
    btn.textContent=`Uploading ${tree.length+1}/${files.length}…`;
