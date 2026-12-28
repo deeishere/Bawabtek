@@ -2,8 +2,8 @@
  "name": "Bawabtek — Saudi Company Career Tracker",
  "url": "https://bawabtek.doaa.engineer/",
  "about": "Saudi companies with links to their careers pages and graduate programs. Public and read-only; no sign-in is needed. This is the same list the website shows.",
- "updated": "2026-12-27",
- "count": 188,
+ "updated": "2026-12-28",
+ "count": 189,
  "fields": {
   "name": "Company name. A former or local name may follow in brackets.",
   "category": "Sector or parent group.",
@@ -43,6 +43,7 @@
   {"name": "The Rig", "category": "PIF & tourism", "domain": "therig.sa", "linkedin": "https://www.linkedin.com/company/therigsa"},
   {"name": "Dan Company", "category": "PIF & tourism", "domain": "dancompany.sa", "city": "Riyadh", "linkedin": "https://www.linkedin.com/company/dan-company-sa"},
   {"name": "Ardara", "category": "PIF & giga-projects", "domain": "ardara.sa", "careers": "https://ardara.sa/#careers", "linkedin": "https://www.linkedin.com/company/ardara"},
+  {"name": "KSIA (King Salman International Airport)", "category": "PIF & giga-projects", "domain": "ksia.sa", "city": "Riyadh", "gdp": "https://career.ksia.com.sa/?lang=en", "gdpName": "KSIA Graduate Development Program (GDP)", "careers": "https://career.ksia.com.sa/en/public/jobs", "linkedin": "https://www.linkedin.com/company/king-salman-international-airport"},
   {"name": "Expo 2030 Riyadh", "category": "PIF & events", "domain": "expo2030riyadh.sa", "city": "Riyadh", "linkedin": "https://www.linkedin.com/company/expo2030riyadh"},
   {"name": "King Abdullah Economic City", "category": "PIF & development", "domain": "kaec.net", "city": "KAEC", "linkedin": "https://www.linkedin.com/company/emaar-the-economic-city"},
   {"name": "Ma'aden", "category": "PIF & mining", "domain": "maaden.com", "city": "Riyadh", "gdp": "https://www.maaden.com/discover-us/maaden-future-leaders-program", "gdpName": "Maaden Future Leaders Program", "careers": "https://careers.maaden.com/", "linkedin": "https://www.linkedin.com/company/maaden"},
