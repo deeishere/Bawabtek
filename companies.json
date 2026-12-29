@@ -2,8 +2,8 @@
  "name": "Bawabtek — Saudi Company Career Tracker",
  "url": "https://bawabtek.doaa.engineer/",
  "about": "Saudi companies with links to their careers pages and graduate programs. Public and read-only; no sign-in is needed. This is the same list the website shows.",
- "updated": "2026-12-29",
- "count": 193,
+ "updated": "2026-12-30",
+ "count": 196,
  "fields": {
   "name": "Company name. A former or local name may follow in brackets.",
   "category": "Sector or parent group.",
@@ -84,6 +84,7 @@
   {"name": "IBM", "category": "Technology & software", "domain": "ibm.com", "city": "Riyadh", "gdp": "https://www.ibm.com/careers/career-opportunities", "gdpName": "Entry Level", "careers": "https://www.ibm.com/careers", "linkedin": "https://www.linkedin.com/company/ibm"},
   {"name": "Google", "category": "Technology & software", "domain": "google.com", "city": "Riyadh", "gdp": "https://www.google.com/about/careers/applications/students/", "gdpName": "Students & Graduates", "careers": "https://www.google.com/about/careers/applications/students/", "linkedin": "https://www.linkedin.com/company/google"},
   {"name": "Siemens", "category": "Technology & industrial", "domain": "siemens.com", "city": "Riyadh", "gdp": "https://jobs.siemens.com/en_US/externaljobs/SearchJobs/Tamayouz", "gdpName": "Tamayouz Program (recent graduates, KSA)", "careers": "https://jobs.siemens.com/en_US/externaljobs/SearchJobs/?search=Saudi%20Arabia", "linkedin": "https://www.linkedin.com/company/siemens"},
+  {"name": "Eaton", "category": "Technology & industrial", "domain": "eaton.com", "city": "Riyadh", "site": "https://www.eaton.com", "gdp": "https://www.eaton.com/us/en-us/company/careers/early-career.html", "gdpName": "Early Career Development Programs", "careers": "https://eaton.eightfold.ai/careers?location=Saudi%20Arabia", "linkedin": "https://www.linkedin.com/company/eaton"},
   {"name": "HPE", "category": "Technology & infrastructure", "domain": "hpe.com", "city": "Riyadh", "gdp": "https://careers.hpe.com/us/en/students", "gdpName": "Students & Graduates", "careers": "https://careers.hpe.com/us/en", "linkedin": "https://www.linkedin.com/company/hewlett-packard-enterprise"},
   {"name": "Elm", "category": "Technology & digital", "domain": "elm.sa", "city": "Riyadh", "gdp": "https://career.elm.sa/elm/go/freshgraduate/8483400/", "gdpName": "Tajseer Graduate Program", "careers": "https://elm.sa/ar/recruitment/sectors/Pages/default.aspx", "linkedin": "https://www.linkedin.com/company/elm"},
   {"name": "Mozn", "category": "Technology & AI", "domain": "mozn.ai", "city": "Riyadh", "careers": "https://www.mozn.ai/careers", "linkedin": "https://www.linkedin.com/company/mozn"},
@@ -194,6 +195,7 @@
   {"name": "Tamara", "category": "Fintech", "domain": "tamara.co", "city": "Riyadh", "careers": "https://job-boards.greenhouse.io/Tamara", "gdp": "https://job-boards.greenhouse.io/Tamara", "gdpName": "Builders Program (12-month, Saudi graduates)", "linkedin": "https://www.linkedin.com/company/tamara"},
   {"name": "Tarmeez Capital (ترميز المالية)", "category": "Fintech", "domain": "tarmeez.co", "city": "Riyadh", "gdp": "https://careers.tarmeez.co/jobs/6598145-data-scientist-fresh-grad", "gdpName": "Data Scientist – Fresh Graduate (Saudi nationals)", "careers": "https://careers.tarmeez.co/jobs", "linkedin": "https://www.linkedin.com/company/tarmeez-capital/"},
   {"name": "Nayla Finance (نايلة)", "category": "Fintech", "domain": "naylafinance.com", "city": "Riyadh", "careers": "https://naylafinance.teamtailor.com/jobs", "linkedin": "https://www.linkedin.com/company/nayla-finance/"},
+  {"name": "Aajil (عاجل)", "category": "Fintech", "domain": "aajil.sa", "city": "Riyadh", "careers": "https://aajil.sa/en/careers", "linkedin": "https://www.linkedin.com/company/aajilsa"},
   {"name": "Deloitte", "category": "Consulting", "domain": "deloitte.com", "city": "Riyadh", "site": "https://www.deloitte.com/middle-east/en.html", "careers": "https://middleeastjobs.deloitte.com/careersME", "gdp": "https://www.deloitte.com/middle-east/en/about/people/mustaqbaly-ksa.html", "gdpName": "Mustaqbaly (Saudi graduate program)", "linkedin": "https://www.linkedin.com/company/deloitte"},
   {"name": "Oliver Wyman", "category": "Consulting", "domain": "oliverwyman.com", "city": "Riyadh", "gdp": "https://careers.marsh.com/global/en/job/R_376019/OLIVER-WYMAN-CONSULTANT-GRADUATE-PROGRAM-and-INTERNSHIP-2027-SAUDI-NATIONAL", "gdpName": "Consultant Graduate Program & Internship 2027 (Saudi nationals)", "careers": "https://careers.marsh.com/global/en/oliver-wyman-search", "linkedin": "https://www.linkedin.com/company/oliver-wyman"},
   {"name": "WSP", "category": "Consulting", "domain": "wsp.com", "city": "Riyadh", "site": "https://www.wsp.com/en-me", "gdp": "https://www.wsp.com/en-me/careers/job-opportunities?query=graduate", "gdpName": "Graduate Programme", "careers": "https://www.wsp.com/en-me/careers/job-opportunities?country=SA", "linkedin": "https://www.linkedin.com/company/wsp-in-the-middle-east"},
@@ -208,6 +210,7 @@
   {"name": "Databricks", "category": "Technology & AI", "domain": "databricks.com", "city": "Riyadh", "site": "https://www.databricks.com", "careers": "https://www.databricks.com/company/careers", "linkedin": "https://www.linkedin.com/company/databricks"},
   {"name": "Emdad by Elm", "category": "Technology & digital", "domain": "emdad.elm.sa", "city": "Riyadh", "site": "https://www.elm.sa", "careers": "https://career.elm.sa", "linkedin": "https://www.linkedin.com/company/emdad-al-khebrat"},
   {"name": "Infinite PL", "category": "Technology & digital", "domain": "infinitepl.com", "city": "Riyadh", "gdp": "https://jobs.lever.co/infinitepl/5d893219-0659-474a-ad17-acca3cbb2393", "gdpName": "2026 KSA Analyst Program (Data & AI)", "careers": "https://jobs.lever.co/infinitepl", "linkedin": "https://www.linkedin.com/company/infinitepl"},
-  {"name": "Mufeed (مفيد)", "category": "Events & media", "domain": "mufeed.com", "city": "Riyadh", "careers": "https://mufeed.com/careers/apply", "linkedin": "https://www.linkedin.com/company/mufeed-ksa"}
+  {"name": "Mufeed (مفيد)", "category": "Events & media", "domain": "mufeed.com", "city": "Riyadh", "careers": "https://mufeed.com/careers/apply", "linkedin": "https://www.linkedin.com/company/mufeed-ksa"},
+  {"name": "Maharah (مهارة)", "category": "HR & workforce services", "domain": "maharah.com", "city": "Riyadh", "careers": "https://apply.workable.com/maharahjobs/", "linkedin": "https://www.linkedin.com/company/maharah-hr"}
  ]
 }
