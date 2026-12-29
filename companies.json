@@ -2,8 +2,8 @@
  "name": "Bawabtek — Saudi Company Career Tracker",
  "url": "https://bawabtek.doaa.engineer/",
  "about": "Saudi companies with links to their careers pages and graduate programs. Public and read-only; no sign-in is needed. This is the same list the website shows.",
- "updated": "2026-12-28",
- "count": 189,
+ "updated": "2026-12-29",
+ "count": 190,
  "fields": {
   "name": "Company name. A former or local name may follow in brackets.",
   "category": "Sector or parent group.",
@@ -178,6 +178,7 @@
   {"name": "Master Works", "category": "Technology & consulting", "domain": "master-works.sa", "city": "Riyadh", "careers": "https://master-works.sa/en/careers", "linkedin": "https://www.linkedin.com/company/master-works"},
   {"name": "InnovationTeam", "category": "Technology & consulting", "domain": "innovationteam.com", "city": "Riyadh", "careers": "https://apply.workable.com/innovationteam/", "linkedin": "https://www.linkedin.com/company/innovationteamcom"},
   {"name": "Müller's Solutions", "category": "Technology & consulting", "domain": "mullerssolutions.com", "city": "Riyadh", "site": "https://www.mullerssolutions.com", "careers": "https://careers.mullerssolutions.com/careers?country=Saudi+Arabia", "linkedin": "https://www.linkedin.com/company/muller-s-solutions"},
+  {"name": "Type B Digital", "category": "Technology & consulting", "domain": "typeb.digital", "city": "Riyadh", "site": "https://typeb.digital/", "careers": "https://typeb.digital/careers", "linkedin": "https://www.linkedin.com/company/typeb-digital"},
   {"name": "Ejada", "category": "Technology & services", "domain": "ejada.com", "city": "Riyadh", "careers": "https://www.ejada.com/about/careers", "linkedin": "https://www.linkedin.com/company/ejada"},
   {"name": "DXC Technology", "category": "Technology & services", "domain": "dxc.com", "city": "Riyadh", "gdp": "https://careers.dxc.com/job/24339496/it-fresh-graduate-riyadh-sa/", "gdpName": "IT Fresh Graduate (Riyadh)", "careers": "https://careers.dxc.com/job-search-results/?compliment[]=Saudi%20Arabia", "linkedin": "https://www.linkedin.com/company/dxctechnology/"},
   {"name": "Wakeb", "category": "Technology & AI", "domain": "wakeb.tech", "city": "Riyadh", "linkedin": "https://www.linkedin.com/company/wakeb-data"},
