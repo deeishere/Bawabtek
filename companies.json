@@ -3,7 +3,7 @@
  "url": "https://bawabtek.doaa.engineer/",
  "about": "Saudi companies with links to their careers pages and graduate programs. Public and read-only; no sign-in is needed. This is the same list the website shows.",
  "updated": "2026-12-30",
- "count": 196,
+ "count": 197,
  "fields": {
   "name": "Company name. A former or local name may follow in brackets.",
   "category": "Sector or parent group.",
@@ -211,6 +211,7 @@
   {"name": "Emdad by Elm", "category": "Technology & digital", "domain": "emdad.elm.sa", "city": "Riyadh", "site": "https://www.elm.sa", "careers": "https://career.elm.sa", "linkedin": "https://www.linkedin.com/company/emdad-al-khebrat"},
   {"name": "Infinite PL", "category": "Technology & digital", "domain": "infinitepl.com", "city": "Riyadh", "gdp": "https://jobs.lever.co/infinitepl/5d893219-0659-474a-ad17-acca3cbb2393", "gdpName": "2026 KSA Analyst Program (Data & AI)", "careers": "https://jobs.lever.co/infinitepl", "linkedin": "https://www.linkedin.com/company/infinitepl"},
   {"name": "Mufeed (مفيد)", "category": "Events & media", "domain": "mufeed.com", "city": "Riyadh", "careers": "https://mufeed.com/careers/apply", "linkedin": "https://www.linkedin.com/company/mufeed-ksa"},
-  {"name": "Maharah (مهارة)", "category": "HR & workforce services", "domain": "maharah.com", "city": "Riyadh", "careers": "https://apply.workable.com/maharahjobs/", "linkedin": "https://www.linkedin.com/company/maharah-hr"}
+  {"name": "Maharah (مهارة)", "category": "HR & workforce services", "domain": "maharah.com", "city": "Riyadh", "careers": "https://apply.workable.com/maharahjobs/", "linkedin": "https://www.linkedin.com/company/maharah-hr"},
+  {"name": "National Medical Care (رعاية الطبية)", "category": "Healthcare", "domain": "care.med.sa", "city": "Riyadh", "site": "https://care.med.sa", "careers": "https://care.talentera.com/en/job-search-results/", "linkedin": "https://www.linkedin.com/company/national-medical-care"}
  ]
 }
