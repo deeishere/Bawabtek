@@ -3,7 +3,7 @@
  "url": "https://bawabtek.doaa.engineer/",
  "about": "Saudi companies with links to their careers pages and graduate programs. Public and read-only; no sign-in is needed. This is the same list the website shows.",
  "updated": "2026-12-29",
- "count": 190,
+ "count": 193,
  "fields": {
   "name": "Company name. A former or local name may follow in brackets.",
   "category": "Sector or parent group.",
@@ -179,8 +179,10 @@
   {"name": "InnovationTeam", "category": "Technology & consulting", "domain": "innovationteam.com", "city": "Riyadh", "careers": "https://apply.workable.com/innovationteam/", "linkedin": "https://www.linkedin.com/company/innovationteamcom"},
   {"name": "Müller's Solutions", "category": "Technology & consulting", "domain": "mullerssolutions.com", "city": "Riyadh", "site": "https://www.mullerssolutions.com", "careers": "https://careers.mullerssolutions.com/careers?country=Saudi+Arabia", "linkedin": "https://www.linkedin.com/company/muller-s-solutions"},
   {"name": "Type B Digital", "category": "Technology & consulting", "domain": "typeb.digital", "city": "Riyadh", "site": "https://typeb.digital/", "careers": "https://typeb.digital/careers", "linkedin": "https://www.linkedin.com/company/typeb-digital"},
+  {"name": "Lakeora", "category": "Technology & consulting", "domain": "lakeora.ai", "city": "Riyadh", "site": "https://lakeora.ai", "careers": "https://jobs.ashbyhq.com/lakeora", "linkedin": "https://www.linkedin.com/company/lakeora"},
   {"name": "Ejada", "category": "Technology & services", "domain": "ejada.com", "city": "Riyadh", "careers": "https://www.ejada.com/about/careers", "linkedin": "https://www.linkedin.com/company/ejada"},
   {"name": "DXC Technology", "category": "Technology & services", "domain": "dxc.com", "city": "Riyadh", "gdp": "https://careers.dxc.com/job/24339496/it-fresh-graduate-riyadh-sa/", "gdpName": "IT Fresh Graduate (Riyadh)", "careers": "https://careers.dxc.com/job-search-results/?compliment[]=Saudi%20Arabia", "linkedin": "https://www.linkedin.com/company/dxctechnology/"},
+  {"name": "Help AG", "category": "Technology & services", "domain": "helpag.com", "city": "Riyadh", "site": "https://www.helpag.com", "gdp": "https://www.helpag.com/join-our-talent-community/", "gdpName": "MSS Graduate Trainee Program", "careers": "https://www.helpag.com/careers/", "linkedin": "https://www.linkedin.com/company/help-ag"},
   {"name": "Wakeb", "category": "Technology & AI", "domain": "wakeb.tech", "city": "Riyadh", "linkedin": "https://www.linkedin.com/company/wakeb-data"},
   {"name": "DataVolt", "category": "Technology & infrastructure", "domain": "data-volt.com", "city": "Riyadh", "careers": "https://data-volt.com/careers/", "linkedin": "https://www.linkedin.com/company/data-volt"},
   {"name": "Oracle", "category": "Technology & software", "domain": "oracle.com", "city": "Riyadh", "careers": "https://careers.oracle.com/en/sites/jobsearch/jobs?mode=location&location=Saudi+Arabia&locationId=300000000149211&locationLevel=country", "gdp": "https://www.oracle.com/careers/students-grads/", "gdpName": "Oracle Class Of (Students & Graduates)", "linkedin": "https://www.linkedin.com/company/oracle"},
@@ -203,6 +205,7 @@
   {"name": "Hams.AI", "category": "Technology & AI", "domain": "hams.ai", "city": "Riyadh", "gdp": "https://www.hams.ai/company/careers/#open-roles", "gdpName": "Internship Program (Business, Technical, Sales)", "careers": "https://www.hams.ai/company/careers/", "linkedin": "https://www.linkedin.com/company/hamsaisa"},
   {"name": "DEEP.SA", "category": "Technology & AI", "domain": "deep.sa", "city": "Riyadh", "careers": "https://www.linkedin.com/company/deepforai/jobs/", "linkedin": "https://www.linkedin.com/company/deepforai"},
   {"name": "Navaia (نڤايا)", "category": "Technology & AI", "domain": "navaia.sa", "city": "Riyadh", "gdp": "https://navaia.sa/en/careers", "gdpName": "Internships (software, AI & business development)", "careers": "https://navaia.sa/en/careers", "linkedin": "https://www.linkedin.com/company/navaia-sa"},
+  {"name": "Databricks", "category": "Technology & AI", "domain": "databricks.com", "city": "Riyadh", "site": "https://www.databricks.com", "careers": "https://www.databricks.com/company/careers", "linkedin": "https://www.linkedin.com/company/databricks"},
   {"name": "Emdad by Elm", "category": "Technology & digital", "domain": "emdad.elm.sa", "city": "Riyadh", "site": "https://www.elm.sa", "careers": "https://career.elm.sa", "linkedin": "https://www.linkedin.com/company/emdad-al-khebrat"},
   {"name": "Infinite PL", "category": "Technology & digital", "domain": "infinitepl.com", "city": "Riyadh", "gdp": "https://jobs.lever.co/infinitepl/5d893219-0659-474a-ad17-acca3cbb2393", "gdpName": "2026 KSA Analyst Program (Data & AI)", "careers": "https://jobs.lever.co/infinitepl", "linkedin": "https://www.linkedin.com/company/infinitepl"},
   {"name": "Mufeed (مفيد)", "category": "Events & media", "domain": "mufeed.com", "city": "Riyadh", "careers": "https://mufeed.com/careers/apply", "linkedin": "https://www.linkedin.com/company/mufeed-ksa"}
