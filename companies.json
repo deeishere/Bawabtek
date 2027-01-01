@@ -2,8 +2,8 @@
  "name": "Bawabtek — Saudi Company Career Tracker",
  "url": "https://bawabtek.doaa.engineer/",
  "about": "Saudi companies with links to their careers pages and graduate programs. Public and read-only; no sign-in is needed. This is the same list the website shows.",
- "updated": "2026-12-30",
- "count": 197,
+ "updated": "2027-01-02",
+ "count": 198,
  "fields": {
   "name": "Company name. A former or local name may follow in brackets.",
   "category": "Sector or parent group.",
@@ -189,6 +189,7 @@
   {"name": "Oracle", "category": "Technology & software", "domain": "oracle.com", "city": "Riyadh", "careers": "https://careers.oracle.com/en/sites/jobsearch/jobs?mode=location&location=Saudi+Arabia&locationId=300000000149211&locationLevel=country", "gdp": "https://www.oracle.com/careers/students-grads/", "gdpName": "Oracle Class Of (Students & Graduates)", "linkedin": "https://www.linkedin.com/company/oracle"},
   {"name": "SAS", "category": "Technology & software", "domain": "sas.com", "city": "Riyadh", "careers": "https://globalcareers-sas.icims.com/jobs/search?ss=1&searchLocation=13537--Riyadh", "gdp": "https://www.sas.com/en_us/careers/students-and-graduates/internships-and-fellowships.html", "gdpName": "CareerStart@SAS Internship Program", "linkedin": "https://www.linkedin.com/company/sas"},
   {"name": "SAP", "category": "Technology & software", "domain": "sap.com", "city": "Riyadh", "gdp": "https://careers.sap.com/search/?q=Young+Professionals+Program&locationsearch=Saudi+Arabia", "gdpName": "Young Professionals Program (YPP KSA)", "careers": "https://careers.sap.com/search/?locationsearch=Saudi+Arabia", "linkedin": "https://www.linkedin.com/company/sap"},
+  {"name": "AspenTech", "category": "Technology & software", "domain": "aspentech.com", "city": "Riyadh", "site": "https://www.aspentech.com", "gdp": "https://aspentech.wd5.myworkdayjobs.com/aspentech?q=Fresh+Graduate+Engineer", "gdpName": "Fresh Graduate Engineer – Development Program", "careers": "https://aspentech.wd5.myworkdayjobs.com/aspentech?q=Saudi", "linkedin": "https://www.linkedin.com/company/aspen-technology"},
   {"name": "Qualcomm", "category": "Technology & hardware", "domain": "qualcomm.com", "city": "Riyadh", "careers": "https://careers.qualcomm.com/careers?location=Saudi%20Arabia", "gdp": "https://www.qualcomm.com/company/careers/internships-and-early-in-career-opportunities/emea", "gdpName": "Internships & Early in Career Opportunities (EMEA)", "linkedin": "https://www.linkedin.com/company/qualcomm"},
   {"name": "Huawei", "category": "Telecommunications", "domain": "huawei.com", "city": "Riyadh", "careers": "https://career.huawei.com/reccampportal/portal5/index.html", "gdp": "https://www.huawei.com/minisite/seeds-for-the-future/", "gdpName": "Seeds for the Future", "linkedin": "https://www.linkedin.com/company/huawei"},
   {"name": "AirTrunk", "category": "Technology & infrastructure", "domain": "airtrunk.com", "city": "Riyadh", "careers": "https://airtrunk.com/careers/", "linkedin": "https://www.linkedin.com/company/airtrunk"},
